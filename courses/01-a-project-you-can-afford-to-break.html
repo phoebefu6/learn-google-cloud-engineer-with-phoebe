@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 1 of 6. Create a Google Cloud project, link billing, set a budget alert and a spend cap, and prove all of it with one script.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="A project you can afford to break - learn google cloud engineer with phoebe">
+<meta property="og:description" content="Session 1 of 6. Create a Google Cloud project, link billing, set a budget alert and a spend cap, and prove all of it with one script.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-google-cloud-engineer-with-phoebe/courses/01-a-project-you-can-afford-to-break.html">
+<!-- social:end -->
+<title>Session 1 · A project you can afford to break - learn google cloud engineer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-google-cloud-engineer-with-phoebe</a> / Session 1 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Google Cloud Engineer: Hands-On · Session 1 of 6</div>
+    <h1>A project you can <span class="accent">afford</span> to break</h1>
+    <p class="sub">Before you deploy anything, build a place where a mistake costs a few dollars and not a few hundred. You will create a project, link billing, set an alert and a spend cap, then prove all of it with one script.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Data and AI people new to running Google Cloud</span>
+      <span class="chip audience">Needs a personal Google account with billing</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Start</span>
+      <span class="a2" style="flex:4">3-18 · Switches, alerts and caps</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: your safe project</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+    <p class="lede"><strong>Pellworth Parts</strong> is a constructed example: a supplier of industrial spare parts in Southeast Asia. Its technicians ask three things all day. Which part fits? Is it in stock? When will it arrive? Over six sessions you will put a small service online that answers the second question. Tonight you build the safe place it will live in.</p>
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = more depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+    <div class="callout win"><p><strong>★ What you walk out with tonight.</strong> Your own Google Cloud project with an alert, a spend cap and a script that says <code>6 of 6 ready</code>. Nothing you create tonight costs money while it sits idle.</p></div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker"><span class="klabel">Part 1 · covers projects, billing and APIs</span><h2>Three switches before anything runs</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">Google Cloud will not run a paid product until three things are true. A project exists. A billing account is linked to it. The product's API is switched on inside it.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three switches in order. A project owns everything inside it. A billing link says which account pays. An API is switched on per product. Only then can Cloud Run start.">
+<defs><filter id="g1aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g1aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14261A" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g1aH { font: 800 13px Inter, sans-serif; fill: #14261A; } .g1aS { font: 400 12px Inter, sans-serif; fill: #4B5E51; } .g1aG { font: 700 12px Inter, sans-serif; fill: #0D4F22; }</style>
+<g filter="url(#g1aSk)" stroke="#14261A" stroke-width="2" fill="none" stroke-linecap="round"><rect x="30" y="70" width="210" height="100" rx="10" fill="#E6F4EA"/><rect x="320" y="70" width="210" height="100" rx="10" fill="#FEF7E0"/><rect x="610" y="70" width="210" height="100" rx="10" fill="#E6F4EA"/><path d="M242 120 L314 120" marker-end="url(#g1aAr)"/><path d="M532 120 L604 120" marker-end="url(#g1aAr)"/><path d="M715 172 L715 214" marker-end="url(#g1aAr)"/><rect x="610" y="218" width="210" height="54" rx="10" fill="#FFFFFF"/></g><text class="g1aH" x="30" y="36">THREE SWITCHES, IN THIS ORDER</text><text class="g1aH" x="135" y="100" text-anchor="middle">1 · Project</text><text class="g1aS" x="135" y="124" text-anchor="middle">a box with its own name,</text><text class="g1aS" x="135" y="142" text-anchor="middle">owns everything inside</text><text class="g1aH" x="425" y="100" text-anchor="middle">2 · Billing link</text><text class="g1aS" x="425" y="124" text-anchor="middle">which account pays for</text><text class="g1aS" x="425" y="142" text-anchor="middle">this box</text><text class="g1aH" x="715" y="100" text-anchor="middle">3 · API</text><text class="g1aS" x="715" y="124" text-anchor="middle">one switch per product,</text><text class="g1aS" x="715" y="142" text-anchor="middle">off until you ask</text><text class="g1aH" x="715" y="250" text-anchor="middle">Now Cloud Run can start</text><text class="g1aS" x="30" y="232">Miss switch 2 and paid products refuse to start.</text><text class="g1aS" x="30" y="254">Miss switch 3 and the command fails with an API error.</text></svg><figcaption>🔍 Click to zoom - most first-day errors are one of these three switches</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>What each switch really does<span class="mini">4 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>The project</strong> is the box. Every resource lives in exactly one project, and shutting the project down shuts down everything in it. That is why you get a fresh one here: cleaning up later is one command.</p><p><strong>The billing link</strong> says who pays. One billing account can pay for many projects. Unlink it and the paid products in that project stop.</p><p><strong>The API</strong> is a switch per product, per project. Switching one on costs nothing by itself. You pay when you use the product.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>Where is the organisation?<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Companies put projects inside folders, inside an organisation, and permissions flow down that tree. A personal account can create projects with no organisation above them, which is what you will do tonight. The full tree is in <a href="https://phoebefu6.github.io/learn-gcp-with-phoebe/">Learn GCP with Phoebe</a>.</p></div></details>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker"><span class="klabel">Part 2 · covers budgets and spend caps</span><h2>An alert tells you. A cap stops you.</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">People often set a budget and believe they are protected. A budget alert only sends email. A spend cap is a different kind of budget, and it does pause things.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 302" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two spending curves. With a budget alert an email is sent when spending crosses the amount, and spending carries on. With a spend cap new use pauses shortly after the amount is crossed.">
+<defs><filter id="g1bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g1bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14261A" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g1bH { font: 800 13px Inter, sans-serif; fill: #14261A; } .g1bS { font: 400 12px Inter, sans-serif; fill: #4B5E51; } .g1bG { font: 700 12px Inter, sans-serif; fill: #0D4F22; }</style>
+<g filter="url(#g1bSk)" stroke="#14261A" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M50 60 L50 260 L380 260"/><path d="M50 130 L380 130" stroke="#6B4A00" stroke-dasharray="7 7"/><path d="M470 60 L470 260 L800 260"/><path d="M470 130 L800 130" stroke="#6B4A00" stroke-dasharray="7 7"/><path d="M50 256 C130 250 170 190 230 130 S330 80 372 66" stroke="#137333" stroke-width="4"/><path d="M470 256 C550 250 590 190 650 130 C660 121 668 116 680 114 L794 114" stroke="#137333" stroke-width="4"/><circle cx="230" cy="130" r="8" fill="#FBBC04"/><circle cx="650" cy="130" r="8" fill="#FBBC04"/></g><text class="g1bH" x="50" y="36">BUDGET ALERT</text><text class="g1bH" x="470" y="36">SPEND CAP</text><text class="g1bG" x="60" y="120">your amount</text><text class="g1bG" x="480" y="120">your amount</text><text class="g1bS" x="246" y="158">email sent here,</text><text class="g1bS" x="246" y="176">spending carries on</text><text class="g1bS" x="666" y="158">new use pauses,</text><text class="g1bS" x="666" y="176">after a short delay</text><text class="g1bS" x="50" y="284">days in the month</text><text class="g1bS" x="470" y="284">days in the month</text></svg><figcaption>🔍 Click to zoom - an alert tells you, a cap stops new use; the small overshoot is real and is billed</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>What a spend cap covers, and what it does not<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p>A cap watches <strong>one service in one project, for one calendar month</strong>. Four services support it today: Cloud Run, Cloud Run functions, the Gemini API and the Gemini agent platform (formerly Vertex AI).</p><p>It does not cover databases, Kubernetes, virtual machines, storage or network addresses. Those keep running and keep charging.</p><p>It is also not instant. Google bills any overshoot as normal and suggests setting the amount a little below your real limit. Nothing is deleted when a cap triggers.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>How do I switch a cap off?<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Open the budget and choose <strong>Lift spend cap</strong>. Google says services can take up to an hour to recover. Otherwise the cap lifts by itself at the start of the next month.</p></div></details>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker"><span class="klabel">Part 3 · covers idle cost</span><h2>What did you leave running?</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">Most surprise bills are not from heavy use. They come from something small that nobody switched off. Tick what you left on, then drag the days.</p>
+    <div class="bill" id="bill"></div>
+    <div class="callout tip"><p><strong>Look at the last line.</strong> For everything here that costs money when idle, the spend cap saves you nothing. So in sessions 4 and 5, deleting the database and the cluster is part of the lab.</p></div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker"><span class="klabel">Build-along</span><h2>Your safe project, in seven steps</h2><span class="tag demo">★ 22 min · everyone builds</span></div>
+    <p class="lede">Everything runs in Cloud Shell, Google's free terminal in the browser. Copy one box at a time and read what comes back before you go on.</p>
+    <div class="steps"><div class="step"><p><strong>Open the terminal, as the right person.</strong> In a browser profile signed in to your personal Google account, open <a href="https://shell.cloud.google.com">shell.cloud.google.com</a>. Run this and click <strong>Authorize</strong> if asked. The starred account must be your personal one. If it is a work account, stop and switch profile.</p><div class="prompt-box good"><span class="label">Who am I?</span>gcloud auth list</div></div><div class="step"><p><strong>Create the project.</strong> A project ID is unique across all of Google Cloud and can never be changed or reused, so this adds six random characters. The ID goes into a small file called <code>env.sh</code>, because Cloud Shell forgets its settings between sessions.</p><div class="prompt-box good"><span class="label">Create the project</span>mkdir -p ~/pellworth &amp;&amp; cd ~/pellworth
+[ -f env.sh ] || cat &gt; env.sh &lt;&lt;EOF
+export PROJECT_ID=pellworth-lab-$(openssl rand -hex 3)
+export REGION=asia-southeast1
+EOF
+source env.sh
+gcloud projects create "$PROJECT_ID" --name="Pellworth Lab"
+gcloud config set project "$PROJECT_ID"</div></div><div class="step"><p><strong>Link billing.</strong> List your billing accounts first. Copy the <code>ACCOUNT_ID</code> of the personal one that is <code>OPEN: True</code>. If the list is empty, create one in the <a href="https://console.cloud.google.com/billing">billing console</a> and come back.</p><div class="prompt-box good"><span class="label">Find the account</span>gcloud billing accounts list</div><div class="prompt-box good"><span class="label">Edit this line, then run it</span>BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX</div><div class="prompt-box good"><span class="label">Save it and link</span>echo "export BILLING_ACCOUNT=$BILLING_ACCOUNT" &gt;&gt; ~/pellworth/env.sh
+gcloud billing projects link "$PROJECT_ID" --billing-account="$BILLING_ACCOUNT"</div></div><div class="step"><p><strong>Switch on four APIs and pick a home region.</strong> Cloud Run runs the service, Cloud Build makes the container, Artifact Registry stores it, and the budgets API lets you read your own limits. This can take a minute or two.</p><div class="prompt-box good"><span class="label">APIs and region</span>gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
+  artifactregistry.googleapis.com billingbudgets.googleapis.com
+gcloud config set run/region "$REGION"</div></div><div class="step"><p><strong>Set the alert.</strong> About eight US dollars a month, for this project only. The number is in your billing currency, so change the 8 if that is not dollars. <code>exclude-all-credits</code> matters: without it, your credits hide the spending and the alert stays quiet until they run out.</p><div class="prompt-box good"><span class="label">Budget alert</span>gcloud billing budgets create \
+  --billing-account="$BILLING_ACCOUNT" \
+  --display-name="pellworth-alert" \
+  --budget-amount=8 \
+  --calendar-period=month \
+  --filter-projects="projects/$PROJECT_ID" \
+  --credit-types-treatment=exclude-all-credits \
+  --threshold-rule=percent=0.5 \
+  --threshold-rule=percent=0.9 \
+  --threshold-rule=percent=1.0,basis=forecasted-spend</div></div><div class="step"><p><strong>Set the spend cap, by hand.</strong> The command line has no option for this one. Open <a href="https://console.cloud.google.com/billing/budgets">Budgets and alerts</a>, choose your personal billing account, and click <strong>Create new budget</strong>. Then: <strong>Spend cap enforcement</strong> and the name <code>pellworth-cap</code>; one project, <strong>Pellworth Lab</strong>; one service, <strong>Cloud Run</strong>; target amount about five US dollars, in your billing currency; <strong>Finish</strong>.</p></div><div class="step"><p><strong>Prove it.</strong> This saves a check script and runs it. The script only reads. It prints no project, account or billing IDs, so its output is safe to share. You want <code>6 of 6 ready</code>.</p><div class="prompt-box good"><span class="label">Check everything</span>cat &gt; ~/pellworth/check.sh &lt;&lt;'END_OF_CHECK'
+#!/usr/bin/env bash
+# Session 1 check. Read-only: it changes nothing and prints no project, account or billing IDs,
+# so its output is safe to paste anywhere.
+set -u
+source "$HOME/pellworth/env.sh"
+CLOUD_RUN_SERVICE="services/152E-C115-5142"   # Cloud Run's billing service ID, from Google's spend cap docs
+APIS="run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com billingbudgets.googleapis.com"
+done_count=0
+ok()   { echo "PASS  $1"; done_count=$((done_count + 1)); }
+todo() { echo "TODO  $1"; echo "      $2"; }
+
+state=$(gcloud projects describe "$PROJECT_ID" --format='value(lifecycleState)' 2&gt;/dev/null)
+number=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)' 2&gt;/dev/null)
+[ "$state" = "ACTIVE" ] &amp;&amp; ok "Project exists and is active" || todo "Project not found" "Run step 2 again"
+
+billing=$(gcloud billing projects describe "$PROJECT_ID" --format='value(billingEnabled)' 2&gt;/dev/null)
+[ "$billing" = "True" ] &amp;&amp; ok "Billing is linked" || todo "Billing is not linked" "Run step 3 again"
+
+enabled=$(gcloud services list --enabled --project="$PROJECT_ID" --format='value(config.name)' 2&gt;/dev/null)
+missing=""
+for api in $APIS; do echo "$enabled" | grep -qx "$api" || missing="$missing $api"; done
+[ -z "$missing" ] &amp;&amp; ok "All four APIs are on" || todo "APIs still off:$missing" "Run step 4 again"
+
+region=$(gcloud config get-value run/region 2&gt;/dev/null)
+[ "$region" = "$REGION" ] &amp;&amp; ok "Default region is $REGION" || todo "Default region is not set" "Run step 4 again"
+
+export PROJECT_ID CLOUD_RUN_SERVICE PROJECT_NUMBER="$number"
+budgets=$(curl -s -H "Authorization: Bearer $(gcloud auth print-access-token 2&gt;/dev/null)" \
+  -H "x-goog-user-project: $PROJECT_ID" \
+  "https://billingbudgets.googleapis.com/v1/billingAccounts/$BILLING_ACCOUNT/budgets?pageSize=100")
+result=$(echo "$budgets" | python3 -c '
+import json, os, sys
+try:
+    data = json.load(sys.stdin)
+except ValueError:
+    print("error error"); sys.exit()
+if "error" in data:
+    print("error error"); sys.exit()
+mine = {"projects/" + os.environ["PROJECT_ID"], "projects/" + os.environ["PROJECT_NUMBER"]}
+alert = cap = "no"
+for b in data.get("budgets", []):
+    f = b.get("budgetFilter", {})
+    if len(f.get("projects", [])) != 1 or f["projects"][0] not in mine:
+        continue
+    state = b.get("spendCap", {}).get("outputState")
+    if state:
+        if f.get("services") == [os.environ["CLOUD_RUN_SERVICE"]]:
+            cap = state
+    elif f.get("creditTypesTreatment") == "EXCLUDE_ALL_CREDITS" and b.get("thresholdRules"):
+        alert = "yes"
+print(alert, cap)')
+read -r alert cap &lt;&lt;&lt; "$result"
+if [ "$alert" = "error" ]; then
+  todo "Could not read your budgets" "Wait two minutes after step 4, then run this again"
+else
+  [ "$alert" = "yes" ] &amp;&amp; ok "Budget alert watches this project, before credits" \
+    || todo "No budget alert for this project" "Run step 5 again"
+  case "$cap" in
+    CONFIGURED) ok "Cloud Run spend cap is armed" ;;
+    ENFORCED)   ok "Cloud Run spend cap is armed, and is pausing Cloud Run right now" ;;
+    no)         todo "No Cloud Run spend cap for this project" "Do step 6 again: one project, one service, Cloud Run" ;;
+    *)          todo "Spend cap exists but is not armed" "Its state is $cap. Open it in Budgets and alerts" ;;
+  esac
+fi
+echo
+echo "$done_count of 6 ready"
+[ "$done_count" -eq 6 ]
+END_OF_CHECK
+bash ~/pellworth/check.sh</div></div></div>
+    <div class="callout tip"><p><strong>If something fails.</strong> "Permission denied" on a new API usually means it is still switching on: wait two minutes and run the same box again. If a command offers to enable an API, answer <code>y</code>. Before you share any other output, remove your email, project ID and billing ID.</p></div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 2</h2><span class="tag exercise">15 min</span></div>
+    <ol>
+      <li><strong>Come back cold.</strong> Close Cloud Shell, open it again, and get back to <code>6 of 6 ready</code>. You will need <code>source ~/pellworth/env.sh</code>, then the two <code>gcloud config set</code> lines from steps 2 and 4.</li>
+      <li><strong>Find your alert.</strong> In Budgets and alerts, open <code>pellworth-alert</code> and find where it says credits are left out.</li>
+      <li><strong>Say it in one sentence.</strong> Explain to a colleague why a spend cap would not save them from a forgotten database.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+    <p>Clear all three and session 1 gets stamped in your passport.</p>
+    <div class="quiz-q" data-answer="2"><p class="qtext">1 · Your budget alert is set to 8 and you have spent 9. What has Google Cloud done?</p><button class="qopt" type="button">A · Paused the project</button><button class="qopt" type="button">B · Deleted the most expensive resource</button><button class="qopt" type="button">C · Sent an email, and carried on charging</button><button class="qopt" type="button">D · Refused all new deployments</button><p class="qwhy">An alert is a message. It does not cap usage. Only a spend cap pauses anything, and only for the one service it watches.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">2 · You have a Cloud Run spend cap. Which forgotten item still costs money all month?</p><button class="qopt" type="button">A · A small Postgres database</button><button class="qopt" type="button">B · A Cloud Run service with no visitors</button><button class="qopt" type="button">C · An API that is switched on but unused</button><button class="qopt" type="button">D · An empty project</button><p class="qwhy">Databases are not on the spend cap list, and they bill for every hour they run. An idle Cloud Run service scales to zero.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">3 · A deploy fails and says the Cloud Run API is not enabled. Which switch did you miss?</p><button class="qopt" type="button">A · The project</button><button class="qopt" type="button">B · The billing link</button><button class="qopt" type="button">C · The region</button><button class="qopt" type="button">D · The API for that product, in that project</button><p class="qwhy">APIs are off until you ask, and they are switched on per project. A new project starts without Cloud Run, even if your last project had it.</p></div>
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+    <div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Project IDs, and projects without an organisation</span><span class="note"><a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Linking billing to a project</span><span class="note"><a href="https://docs.cloud.google.com/sdk/gcloud/reference/billing/projects/link">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Budget alerts and what they do not do</span><span class="note"><a href="https://docs.cloud.google.com/billing/docs/how-to/budgets">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Spend caps: four services, one project, monthly</span><span class="note"><a href="https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Reading a spend cap's state</span><span class="note"><a href="https://docs.cloud.google.com/billing/docs/how-to/budget-api-spend-cap">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Cloud Shell: authorising, and settings that do not persist</span><span class="note"><a href="https://docs.cloud.google.com/shell/docs/how-cloud-shell-works">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Regions and price tiers for Cloud Run</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/locations">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Database, Kubernetes and network prices</span><span class="note"><a href="https://cloud.google.com/sql/pricing">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Pellworth Parts</span><span class="note">Constructed example; the company and its story are invented</span></div></div>
+    <p>Helps with section 1 of the Associate Cloud Engineer exam guide: setting up projects, billing, budgets and APIs. Billing exports, organisation policies and quotas are not covered here.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 1 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2"><div class="cheat-item"><b>Three switches</b><span>Project, billing link, API. Check them in that order.</span></div><div class="cheat-item"><b>Alert or cap</b><span>An alert emails you. A cap pauses one service in one project.</span></div><div class="cheat-item"><b>Cap covers</b><span>Cloud Run, Cloud Run functions, Gemini API, Gemini agent platform.</span></div><div class="cheat-item"><b>Cap misses</b><span>Databases, Kubernetes, virtual machines, storage, addresses.</span></div><div class="cheat-item"><b>Exclude credits</b><span>Otherwise credits hide the spending from your alert.</span></div><div class="cheat-item"><b>Every new session</b><span>source ~/pellworth/env.sh, then set the project again.</span></div></div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The project is safe, so now you use it. In session 2 you put Pellworth's Part Finder online with one command, send 10% of visitors to a new version, and roll back when it misbehaves.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 1 of 6 · learn-google-cloud-engineer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/bill-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

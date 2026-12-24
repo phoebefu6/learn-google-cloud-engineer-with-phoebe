@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Six hands-on sessions in your own Google Cloud account. Release one small service, protect it, connect private data, break it, fix it, and shut it all down.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Google Cloud Engineer: Hands-On - learn with phoebe">
+<meta property="og:description" content="Six hands-on sessions in your own Google Cloud account. Release one small service, protect it, connect private data, break it, fix it, and shut it all down.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-google-cloud-engineer-with-phoebe/">
+<!-- social:end -->
+<title>Google Cloud Engineer: Hands-On with Phoebe</title>
+<link rel="stylesheet" href="assets/style.css?v=1">
+<style>
+  .stats-row { display: flex; gap: 2.4rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .72rem; opacity: 1; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .course-card {
+    border: 1px solid var(--hairline);
+    border-top: 4px solid var(--diff, var(--indigo));
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    text-decoration: none;
+    color: var(--ink);
+    background: #fff;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    position: relative;
+  }
+  .course-card:hover { border-color: var(--indigo-soft); border-top-color: var(--diff, var(--indigo)); box-shadow: 0 8px 28px rgba(var(--shadow-rgb),.14); transform: translateY(-3px); }
+  .course-card .cicon { font-size: 1.7rem; line-height: 1; }
+  .course-card .cnum { font-size: .72rem; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: .1em; }
+  .course-card h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+  .course-card p { font-size: .85rem; color: var(--muted); flex: 1; }
+  .course-card .meta { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  .diff-legend { display: flex; gap: 1rem; margin-top: 1.6rem; font-size: .74rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+  .diff-legend i { display: inline-block; width: .85rem; height: .35rem; border-radius: 999px; margin-right: .35rem; vertical-align: middle; }
+
+  .paths { margin-top: 2.6rem; }
+  .paths h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .3rem; }
+  .paths .plede { color: var(--muted); font-size: .92rem; margin-bottom: .8rem; }
+  .path { display: flex; gap: .55rem; align-items: center; padding: .75rem 0; border-bottom: .5px solid var(--hairline); flex-wrap: wrap; }
+  .path:last-child { border-bottom: none; }
+  .path b { min-width: 15.5rem; font-size: .9rem; }
+  .path .pstep { background: var(--indigo-50); color: var(--indigo-deep); border-radius: 999px; padding: .16rem .68rem; font-weight: 700; font-size: .8rem; text-decoration: none; transition: all .12s ease; }
+  .path .pstep:hover { background: var(--indigo); color: #fff; }
+  .path .parr { color: var(--muted); font-weight: 700; }
+
+  .mm-section { margin-top: 1.6rem; }
+  .mm-section h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .2rem; }
+  .mm-section .mm-lede { color: var(--muted); font-size: .92rem; margin-bottom: .4rem; }
+  .mm-wrap { border: 1px solid var(--hairline); border-radius: var(--radius); background: #fff; padding: .6rem; overflow-x: auto; }
+  .mm-svg { width: 100%; height: auto; display: block; max-width: 60rem; margin: 0 auto; min-width: 34rem; }
+  .mm-link { cursor: pointer; text-decoration: none; }
+  .mm-node rect { transition: opacity .15s ease, filter .15s ease; }
+  .mm-node text { pointer-events: none; }
+  .mm-link:hover .mm-node rect { filter: brightness(1.06); }
+  .mm-edge { transition: opacity .15s ease; }
+
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Google Cloud Engineer with Phoebe</div>
+    <h1>Run one small service on Google Cloud, <span class="accent">start to finish</span></h1>
+    <p class="sub">Six sessions in your own account. You release a service, protect it, connect it to private data, break it, find out why, and shut it all down. Every lab ends with a script that checks your work.</p>
+    <div class="stats-row">
+      <div class="stat"><b>6</b><span>sessions</span></div>
+      <div class="stat"><b>45</b><span>minutes each, plus waiting</span></div>
+      <div class="stat"><b>1</b><span>service, from start to shutdown</span></div>
+      <div class="stat"><b>3</b><span>faults to find yourself</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="build">
+    <div class="paths">
+      <h2>What you build</h2>
+      <p class="plede">Pellworth Parts, a constructed example, sells spare parts. Its technicians ask from the site: is this part in stock, and when can it arrive? You run the service that answers them.</p>
+    </div>
+    <figure class="zoomable"><svg viewBox="0 0 850 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A technician asks Part Finder for a part. Part Finder runs inside a project with an alert and a spend cap, made in session 1. Sessions 2 and 3 release it and give it an identity. It reads a private stock file in session 3 and a private database in session 4. Session 5 runs the same container on Kubernetes. Session 6 adds logs and an alert.">
+<defs><filter id="homeSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="homeAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14261A" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.homeH { font: 800 13px Inter, sans-serif; fill: #14261A; } .homeS { font: 400 12px Inter, sans-serif; fill: #4B5E51; } .homeG { font: 700 12px Inter, sans-serif; fill: #0D4F22; }</style>
+<g filter="url(#homeSk)" stroke="#14261A" stroke-width="2" fill="none" stroke-linecap="round"><rect x="230" y="50" width="602" height="270" rx="14" fill="#FCFEFC" stroke="#137333"/><rect x="18" y="142" width="150" height="64" rx="10" fill="#FFFFFF"/><rect x="290" y="142" width="190" height="64" rx="10" fill="#E6F4EA"/><rect x="290" y="244" width="190" height="56" rx="10" fill="#E6F4EA"/><rect x="612" y="82" width="196" height="56" rx="10" fill="#FEF7E0"/><rect x="612" y="163" width="196" height="56" rx="10" fill="#FEF7E0"/><rect x="612" y="244" width="196" height="56" rx="10" fill="#FFFFFF"/><path d="M170 174 L284 174" marker-end="url(#homeAr)"/><path d="M482 158 L606 114" marker-end="url(#homeAr)"/><path d="M482 174 L606 189" marker-end="url(#homeAr)"/><path d="M482 192 L606 264" marker-end="url(#homeAr)"/><path d="M385 208 L385 240" stroke-dasharray="5 6"/></g><text class="homeG" x="250" y="74">Session 1: a project with an alert and a spend cap</text><text class="homeH" x="93" y="170" text-anchor="middle">Technician</text><text class="homeS" x="93" y="189" text-anchor="middle">asks for a part</text><text class="homeH" x="385" y="170" text-anchor="middle">Part Finder</text><text class="homeS" x="385" y="189" text-anchor="middle">sessions 2 and 3</text><text class="homeH" x="385" y="268" text-anchor="middle">Same container</text><text class="homeS" x="385" y="287" text-anchor="middle">session 5: Kubernetes</text><text class="homeH" x="710" y="106" text-anchor="middle">Private stock file</text><text class="homeS" x="710" y="125" text-anchor="middle">session 3</text><text class="homeH" x="710" y="187" text-anchor="middle">Private database</text><text class="homeS" x="710" y="206" text-anchor="middle">session 4</text><text class="homeH" x="710" y="268" text-anchor="middle">Logs and an alert</text><text class="homeS" x="710" y="287" text-anchor="middle">session 6</text></svg><figcaption>🔍 Click to zoom - one small system, and the session that adds each piece</figcaption></figure>
+  </section>
+
+  <section class="section" id="sessions">
+    <div class="paths" style="margin-top:0">
+      <h2>The six sessions</h2>
+      <p class="plede">Take them in order. Each lab starts from the service you left running in the one before.</p>
+    </div>
+    <div class="course-grid">
+      <a class="course-card" href="courses/01-a-project-you-can-afford-to-break.html" style="--diff:#34D399">
+        <span class="cicon">🧯</span>
+        <span class="cnum">Session 1 · easy start</span>
+        <h3>A project you can afford to break</h3>
+        <p>Make a project, set a budget alert and a spend cap, and see which costs a cap would not stop.</p>
+        <span class="meta"><span class="pill amber">▶ Start here</span><span class="pill light">Budget + cap</span></span>
+      </a>
+      <a class="course-card" href="courses/02-ship-it-then-take-it-back.html" style="--diff:#34D399">
+        <span class="cicon">🚢</span>
+        <span class="cnum">Session 2 · easy start</span>
+        <h3>Ship it, then take it back</h3>
+        <p>Put a small service online, release a new version to a few visitors, then roll it back.</p>
+        <span class="meta"><span class="pill light">Cloud Run</span></span>
+      </a>
+      <a class="course-card" href="courses/03-who-is-this-service.html" style="--diff:#FBBF24">
+        <span class="cicon">🪪</span>
+        <span class="cnum">Session 3 · building up</span>
+        <h3>Who is this service?</h3>
+        <p>Give the service its own identity with one permission, and close the door to strangers. No key files.</p>
+        <span class="meta"><span class="pill light">Identity</span></span>
+      </a>
+      <a class="course-card" href="courses/04-reach-the-private-data.html" style="--diff:#FB923C">
+        <span class="cicon">🔒</span>
+        <span class="cnum">Session 4 · challenging</span>
+        <h3>Reach the private data</h3>
+        <p>Connect to a Postgres database that has no public address, break the connection, and repair it.</p>
+        <span class="meta"><span class="pill light">Private network</span></span>
+      </a>
+      <a class="course-card" href="courses/05-same-container-different-home.html" style="--diff:#FB923C">
+        <span class="cicon">🏠</span>
+        <span class="cnum">Session 5 · challenging</span>
+        <h3>Same container, different home</h3>
+        <p>Run the same container on Kubernetes, compare the work and the cost, then delete the cluster.</p>
+        <span class="meta"><span class="pill light">Kubernetes</span></span>
+      </a>
+      <a class="course-card" href="courses/06-it-broke-find-it-fix-it.html" style="--diff:#FB923C">
+        <span class="cicon">🔎</span>
+        <span class="cnum">Session 6 · challenging</span>
+        <h3>It broke. Find it, fix it, tear it down</h3>
+        <p>Find three planted faults from the logs, fix each one, then shut the whole project down.</p>
+        <span class="meta"><span class="pill light">Logs + alerts</span></span>
+      </a>
+    </div>
+    <div class="diff-legend"><span><i style="background:#34D399"></i>easy start</span><span><i style="background:#FBBF24"></i>building up</span><span><i style="background:#FB923C"></i>challenging</span></div>
+  </section>
+
+  <section class="section" id="before">
+    <div class="paths" style="margin-top:0">
+      <h2>Before you start</h2>
+    </div>
+    <div class="callout win"><p><strong>This uses real money, in small amounts.</strong> Each lab should cost a few US cents if you finish it in one sitting. Sessions 4 and 5 create a database and a cluster that keep charging until you delete them, and a spend cap will not stop them. Both labs end by deleting them, with a check that proves it.</p></div>
+    <div class="callout tip"><p><strong>What you need.</strong> A personal Google account, a payment card for Google Cloud billing, and a browser. Everything runs in Cloud Shell, so there is nothing to install. Use a personal account, not your employer's.</p></div>
+    <div class="callout tip"><p><strong>What helps.</strong> Know what a command line is and how to read a little Python. You copy the commands, so you do not need to write any from memory.</p></div>
+    <div class="callout tip"><p><strong>For the Associate Cloud Engineer exam.</strong> The labs practise many of its skills: projects and billing, deploying, permissions, networks and operations. They do not cover the whole exam, and Google does not endorse this course. Prices were read on 24 December 2026, so check them before you start.</p></div>
+  </section>
+
+  <section class="section" id="paths">
+    <div class="paths" style="margin-top:0">
+      <h2>Choose your path</h2>
+      <p class="plede">The labs build on each other. If you only want to read, start anywhere.</p>
+      <div class="path"><b>🛠️ Do every lab</b><a class="pstep" href="courses/01-a-project-you-can-afford-to-break.html">1</a><span class="parr">→</span><a class="pstep" href="courses/02-ship-it-then-take-it-back.html">2</a><span class="parr">→</span><a class="pstep" href="courses/03-who-is-this-service.html">3</a><span class="parr">→</span><a class="pstep" href="courses/04-reach-the-private-data.html">4</a><span class="parr">→</span><a class="pstep" href="courses/05-same-container-different-home.html">5</a><span class="parr">→</span><a class="pstep" href="courses/06-it-broke-find-it-fix-it.html">6</a></div>
+      <div class="path"><b>📖 Read about safety and access</b><a class="pstep" href="courses/01-a-project-you-can-afford-to-break.html">1</a><span class="parr">→</span><a class="pstep" href="courses/03-who-is-this-service.html">3</a><span class="parr">→</span><a class="pstep" href="courses/04-reach-the-private-data.html">4</a></div>
+      <div class="path"><b>📖 Read about releases and faults</b><a class="pstep" href="courses/02-ship-it-then-take-it-back.html">2</a><span class="parr">→</span><a class="pstep" href="courses/05-same-container-different-home.html">5</a><span class="parr">→</span><a class="pstep" href="courses/06-it-broke-find-it-fix-it.html">6</a></div>
+    </div>
+  </section>
+
+  <section class="section mm-section" id="map">
+    <h2>The knowledge map 🧠</h2>
+    <p class="mm-lede">The whole course at a glance. Hover over a session to see its ideas, and click any box to go there.</p>
+    <div class="mm-wrap"><div id="mindmap"></div></div>
+  </section>
+
+  <footer class="pagefoot">
+    <span>learn-google-cloud-engineer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+  </footer>
+
+</main>
+
+<script>
+window.MINDMAP_DATA = {"title": "Google Cloud\nEngineer", "centerColor": "#0D4F22", "sessions": [{"label": "A safe\nproject", "href": "courses/01-a-project-you-can-afford-to-break.html", "color": "#34D399", "concepts": [{"label": "Projects and billing", "href": "courses/01-a-project-you-can-afford-to-break.html#part-1"}, {"label": "Alert or spend cap", "href": "courses/01-a-project-you-can-afford-to-break.html#part-2"}, {"label": "What idle things cost", "href": "courses/01-a-project-you-can-afford-to-break.html#part-3"}]}, {"label": "Ship and\nroll back", "href": "courses/02-ship-it-then-take-it-back.html", "color": "#34D399", "concepts": [{"label": "One command to deploy", "href": "courses/02-ship-it-then-take-it-back.html#part-1"}, {"label": "Moving visitors", "href": "courses/02-ship-it-then-take-it-back.html#part-2"}, {"label": "Small first releases", "href": "courses/02-ship-it-then-take-it-back.html#part-3"}]}, {"label": "Service\nidentity", "href": "courses/03-who-is-this-service.html", "color": "#FBBF24", "concepts": [{"label": "Who runs, who calls", "href": "courses/03-who-is-this-service.html#part-1"}, {"label": "No key files", "href": "courses/03-who-is-this-service.html#part-2"}, {"label": "Least permission", "href": "courses/03-who-is-this-service.html#part-3"}]}, {"label": "Private\ndata", "href": "courses/04-reach-the-private-data.html", "color": "#FB923C", "concepts": [{"label": "No public address", "href": "courses/04-reach-the-private-data.html#part-1"}, {"label": "Silence or a clear no", "href": "courses/04-reach-the-private-data.html#part-2"}, {"label": "Address ranges", "href": "courses/04-reach-the-private-data.html#part-3"}]}, {"label": "Two homes", "href": "courses/05-same-container-different-home.html", "color": "#FB923C", "concepts": [{"label": "Three homes compared", "href": "courses/05-same-container-different-home.html#part-1"}, {"label": "State a wish", "href": "courses/05-same-container-different-home.html#part-2"}, {"label": "Pay per visit or ready", "href": "courses/05-same-container-different-home.html#part-3"}]}, {"label": "Find it,\nfix it", "href": "courses/06-it-broke-find-it-fix-it.html", "color": "#FB923C", "concepts": [{"label": "Alert, metrics, logs", "href": "courses/06-it-broke-find-it-fix-it.html#part-1"}, {"label": "Ask who fails", "href": "courses/06-it-broke-find-it-fix-it.html#part-2"}, {"label": "Shut it all down", "href": "courses/06-it-broke-find-it-fix-it.html#part-3"}]}]};
+</script>
+<script src="assets/mindmap.js?v=1"></script>
+<script src="assets/app.js?v=1"></script>
+</body>
+</html>

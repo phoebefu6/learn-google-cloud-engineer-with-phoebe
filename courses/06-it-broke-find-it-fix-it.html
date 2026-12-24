@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 6 of 6. Find three planted faults from the logs, fix them, set an alert, then shut the whole project down.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="It broke. Find it, fix it - learn google cloud engineer with phoebe">
+<meta property="og:description" content="Session 6 of 6. Find three planted faults from the logs, fix them, set an alert, then shut the whole project down.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-google-cloud-engineer-with-phoebe/courses/06-it-broke-find-it-fix-it.html">
+<!-- social:end -->
+<title>Session 6 · It broke. Find it, fix it - learn google cloud engineer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-google-cloud-engineer-with-phoebe</a> / Session 6 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Google Cloud Engineer: Hands-On · Session 6 of 6</div>
+    <h1>It broke. <span class="accent">Find it</span>, fix it, tear it down</h1>
+    <p class="sub">Three faults, planted in random order. Find each one from the logs, fix it, then shut the project down so nothing is left running.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Challenging</span>
+      <span class="chip audience">Data and AI people new to running Google Cloud</span>
+      <span class="chip audience">Needs your service from session 5</span>
+      <span class="chip time">45 min + waiting time</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Start</span>
+      <span class="a2" style="flex:4">3-18 · Logs, alerts, who fails</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: three faults, then lights out</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we are</h2></div>
+    <p class="lede">A technician at <strong>Pellworth Parts</strong>, our constructed example, calls: "Part Finder is broken." That is all you get. Today you break your own service three times, find each cause from the logs, and fix it. Then you take the whole project down.</p>
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = more depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+    <div class="callout win"><p><strong>★ What you walk out with.</strong> A way to find a fault you were told nothing about, an alert that finds you first, and a cloud account with nothing left running.</p></div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker"><span class="klabel">Part 1 · covers logs, metrics and alerts</span><h2>Know what each tool can tell you</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">People open the logs first and start scrolling. It is quicker to go from the wide question to the narrow one.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An alert says something is wrong. Metrics say how many and since when. Logs say which ones and why. Then you fix it and watch the failures stop.">
+<defs><filter id="g6aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g6aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14261A" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g6aH { font: 800 13px Inter, sans-serif; fill: #14261A; } .g6aS { font: 400 12px Inter, sans-serif; fill: #4B5E51; } .g6aG { font: 700 12px Inter, sans-serif; fill: #0D4F22; }</style>
+<g filter="url(#g6aSk)" stroke="#14261A" stroke-width="2" fill="none" stroke-linecap="round"><rect x="20" y="60" width="180" height="84" rx="10" fill="#E6F4EA"/><path d="M202 102 L224 102" marker-end="url(#g6aAr)"/><rect x="230" y="60" width="180" height="84" rx="10" fill="#E6F4EA"/><path d="M412 102 L434 102" marker-end="url(#g6aAr)"/><rect x="440" y="60" width="180" height="84" rx="10" fill="#E6F4EA"/><path d="M622 102 L644 102" marker-end="url(#g6aAr)"/><rect x="650" y="60" width="180" height="84" rx="10" fill="#FEF7E0"/></g><text class="g6aH" x="20" y="30">EACH ONE ANSWERS A DIFFERENT QUESTION</text><text class="g6aH" x="110" y="88" text-anchor="middle">Alert</text><text class="g6aS" x="110" y="110" text-anchor="middle">something</text><text class="g6aS" x="110" y="128" text-anchor="middle">is wrong</text><text class="g6aH" x="320" y="88" text-anchor="middle">Metrics</text><text class="g6aS" x="320" y="110" text-anchor="middle">how many,</text><text class="g6aS" x="320" y="128" text-anchor="middle">since when</text><text class="g6aH" x="530" y="88" text-anchor="middle">Logs</text><text class="g6aS" x="530" y="110" text-anchor="middle">which ones,</text><text class="g6aS" x="530" y="128" text-anchor="middle">and why</text><text class="g6aH" x="740" y="88" text-anchor="middle">Fix</text><text class="g6aS" x="740" y="110" text-anchor="middle">then watch the</text><text class="g6aS" x="740" y="128" text-anchor="middle">failures stop</text><text class="g6aS" x="20" y="180">An alert never tells you why. A log line can, if the app wrote one worth reading.</text></svg><figcaption>🔍 Click to zoom - alert, metrics, logs, fix</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>What makes a log line useful?<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Write one line of JSON for each visit: how serious it is, which item it was about, and why it failed. Google turns each field into something you can search and count.</p><p>Tell visitors less than you tell the logs. Version 6 answers <code>something broke</code> to the visitor, and writes the real reason to the log.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>Where are the metrics?<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Open Cloud Run in the console, choose your service, then the <strong>Metrics</strong> tab. Request count and request latencies are there without any setup, and Google does not charge for them. They show when the failures began.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>What is a trace?<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>A trace is a number that follows one visit. Version 6 writes it into each log line, so Google can show the app's line together with the line Cloud Run writes for the same visit. It matters more when one visit passes through several services.</p></div></details>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker"><span class="klabel">Part 2 · covers finding faults</span><h2>Ask who fails</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">You do not need to guess the cause. Count the failures in groups. When one group holds all of them, you know where to look.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="If every visit fails, the cause is something they all share, such as a permission, the network or a file. If one part fails, look at that part's data. If one version fails, look at the code or settings you released.">
+<defs><filter id="g6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g6bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14261A" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g6bH { font: 800 13px Inter, sans-serif; fill: #14261A; } .g6bS { font: 400 12px Inter, sans-serif; fill: #4B5E51; } .g6bG { font: 700 12px Inter, sans-serif; fill: #0D4F22; }</style>
+<g filter="url(#g6bSk)" stroke="#14261A" stroke-width="2" fill="none" stroke-linecap="round"><rect x="20" y="50" width="220" height="48" rx="10" fill="#FFFFFF"/><rect x="300" y="50" width="250" height="48" rx="10" fill="#E6F4EA"/><rect x="610" y="50" width="220" height="48" rx="10" fill="#FEF7E0"/><path d="M242 74 L294 74" marker-end="url(#g6bAr)"/><path d="M552 74 L604 74" marker-end="url(#g6bAr)"/><rect x="20" y="116" width="220" height="48" rx="10" fill="#FFFFFF"/><rect x="300" y="116" width="250" height="48" rx="10" fill="#E6F4EA"/><rect x="610" y="116" width="220" height="48" rx="10" fill="#FEF7E0"/><path d="M242 140 L294 140" marker-end="url(#g6bAr)"/><path d="M552 140 L604 140" marker-end="url(#g6bAr)"/><rect x="20" y="182" width="220" height="48" rx="10" fill="#FFFFFF"/><rect x="300" y="182" width="250" height="48" rx="10" fill="#E6F4EA"/><rect x="610" y="182" width="220" height="48" rx="10" fill="#FEF7E0"/><path d="M242 206 L294 206" marker-end="url(#g6bAr)"/><path d="M552 206 L604 206" marker-end="url(#g6bAr)"/></g><text class="g6bH" x="130" y="32" text-anchor="middle">WHO FAILS?</text><text class="g6bH" x="425" y="32" text-anchor="middle">THE CAUSE IS</text><text class="g6bH" x="720" y="32" text-anchor="middle">LOOK AT</text><text class="g6bG" x="130" y="79" text-anchor="middle">Every visit fails</text><text class="g6bS" x="425" y="79" text-anchor="middle">something they all share</text><text class="g6bG" x="720" y="79" text-anchor="middle">permission, network, file</text><text class="g6bG" x="130" y="145" text-anchor="middle">One part fails</text><text class="g6bS" x="425" y="145" text-anchor="middle">something about that item</text><text class="g6bG" x="720" y="145" text-anchor="middle">its data</text><text class="g6bG" x="130" y="211" text-anchor="middle">One version fails</text><text class="g6bS" x="425" y="211" text-anchor="middle">something you released</text><text class="g6bG" x="720" y="211" text-anchor="middle">code or settings</text></svg><figcaption>🔍 Click to zoom - who fails tells you where to look</figcaption></figure>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker"><span class="klabel">Part 3 · covers narrowing down</span><h2>Try it on 48 visits</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">Pick a case, then change how you count. You are looking for the view where one group fails every time and the others never do.</p>
+    <div class="bill" id="group"></div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker"><span class="klabel">Build-along</span><h2>Three faults, then lights out</h2><span class="tag demo">★ 22 min + waiting time · everyone builds</span></div>
+    <p class="lede">Keep one Cloud Shell tab open, and copy one box at a time. The waiting time is for permissions and logs to catch up.</p>
+    <div class="callout win"><p><strong>What this costs.</strong> Nothing here should cost more than a few cents. There is no database and no cluster, and Google gives each project 50 GiB of logs a month free.</p></div>
+    <div class="steps"><div class="step"><p><strong>Get back to your service.</strong> Open <a href="https://shell.cloud.google.com">Cloud Shell</a> with your personal account. You want <code>3 of 3 ready</code> from session 5.</p><div class="prompt-box good"><span class="label">Come back</span>source ~/pellworth/env.sh
+gcloud config set project "$PROJECT_ID"
+gcloud config set run/region "$REGION"
+cd ~/pellworth/partfinder
+URL=$(gcloud run services describe partfinder --format='value(status.url)')
+python3 ~/pellworth/check5.py gone</div></div><div class="step"><p><strong>Teach it to write useful logs.</strong> Version 6 gives the same answers. The difference is <code>log()</code>: one line of JSON per visit, with the part and the reason. The deploy also removes the settings left over from the deleted database. You want an answer from <code>partfinder-v6</code>.</p><div class="prompt-box good"><span class="label">Version 6 of the app</span>cat &gt; main.py &lt;&lt;'END_OF_FILE'
+"""Part Finder: is this part in stock? Writes one line of JSON to the logs for every answer."""
+import json
+import os
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+REVISION = os.environ.get("K_REVISION", "local")  # Cloud Run fills this in
+TOKEN_URL = "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"
+PROJECT = os.environ.get("PROJECT_ID", "")
+STOCK_URL = f"https://storage.googleapis.com/storage/v1/b/{os.environ.get('BUCKET', '')}/o/stock.json?alt=media"
+
+
+def fetch(url, headers):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=10) as r:
+        return json.load(r)
+
+
+def load_stock():
+    # Google hands the service a short-lived token for whichever identity it runs as.
+    token = fetch(TOKEN_URL, {"Metadata-Flavor": "Google"})["access_token"]
+    return fetch(STOCK_URL, {"Authorization": f"Bearer {token}"})
+
+
+def log(severity, message, trace, **fields):
+    # One JSON object per line. Cloud Logging turns each field into something you can search.
+    line = {"severity": severity, "message": message, **fields}
+    if PROJECT and trace:
+        line["logging.googleapis.com/trace"] = f"projects/{PROJECT}/traces/{trace}"
+    print(json.dumps(line), flush=True)
+
+
+def answer(part, trace):
+    if not part:
+        return 200, {"service": "Part Finder"}
+    try:
+        stock = load_stock()
+        if part not in stock:
+            log("WARNING", "unknown part", trace, part=part)
+            return 404, {"error": "unknown part"}
+        item = stock[part]
+        body = {"part": part, "in_stock": item["quantity"] &gt; 0, "arrives_in_days": item.get("arrives_in_days")}
+    except urllib.error.HTTPError as e:
+        log("ERROR", "failed", trace, part=part, why=f"stock file refused: {e.code}")
+        return 500, {"error": "something broke"}  # visitors get no details, the logs do
+    except Exception as e:
+        log("ERROR", "failed", trace, part=part, why=f"{type(e).__name__}: {e}")
+        return 500, {"error": "something broke"}
+    log("INFO", "answered", trace, part=part)
+    return 200, body
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        trace = self.headers.get("X-Cloud-Trace-Context", "").split("/")[0]
+        status, body = answer(self.path.strip("/").upper(), trace)
+        body["served_by"] = REVISION
+        data = json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128  # the default of 5 drops visitors when many arrive at once
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "8080"))
+    Server(("0.0.0.0", port), Handler).serve_forever()
+END_OF_FILE</div><div class="prompt-box good"><span class="label">Deploy, then release</span>gcloud run deploy partfinder --source . --no-traffic --revision-suffix=v6 \
+  --update-env-vars="BUCKET=$BUCKET,PROJECT_ID=$PROJECT_ID" --remove-env-vars=DB_HOST \
+  --remove-secrets=DB_PASSWORD --clear-network
+gcloud run services update-traffic partfinder --to-revisions=partfinder-v6=100
+bash ~/pellworth/ask.sh "$URL" PW-100</div></div><div class="step"><p><strong>Ask to be told.</strong> This makes your email a place to send alerts, then sends one when Part Finder logs an error. It waits at least five minutes between emails. If Cloud Shell offers to install something, answer <code>y</code>.</p><div class="prompt-box good"><span class="label">Alert me</span>gcloud services enable logging.googleapis.com monitoring.googleapis.com
+cat &gt; ~/pellworth/alert.json &lt;&lt;'END_OF_FILE'
+{
+  "displayName": "Part Finder logged an error",
+  "combiner": "OR",
+  "conditions": [{
+    "displayName": "An error in the logs",
+    "conditionMatchedLog": {
+      "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"partfinder\" AND severity&gt;=ERROR"
+    }
+  }],
+  "alertStrategy": {"notificationRateLimit": {"period": "300s"}, "autoClose": "1800s"}
+}
+END_OF_FILE
+ME=$(gcloud config get-value account 2&gt;/dev/null)
+for i in $(seq 12); do
+  CHANNEL=$(gcloud beta monitoring channels create --display-name="Me" --type=email \
+    --channel-labels="email_address=$ME" --format='value(name)') &amp;&amp; break
+  echo "not yet"; sleep 10
+done
+gcloud monitoring policies create --policy-from-file="$HOME/pellworth/alert.json" \
+  --notification-channels="$CHANNEL" --format='value(displayName)'</div></div><div class="step"><p><strong>Break it.</strong> This saves three small tools, then plants one fault in your own service. There are three faults, and the order is random. So reading the script will not tell you which one you have.</p><div class="prompt-box good"><span class="label">Save the tools</span>cat &gt; ~/pellworth/pw.py &lt;&lt;'END_OF_FILE'
+"""Shared helpers for session 6: run gcloud, and visit Part Finder as the technician app."""
+import json
+import os
+import subprocess
+import urllib.error
+import urllib.request
+
+PROJECT, REGION, BUCKET = (os.environ[k] for k in ("PROJECT_ID", "REGION", "BUCKET"))
+RUN_SA, APP_SA = os.environ["RUN_SA"], os.environ["APP_SA"]
+PARTS = ["PW-100", "PW-200", "PW-300", "PW-400"]
+NOTES = os.path.expanduser("~/pellworth/faults.json")
+
+
+def gcloud(*args):
+    """The command's output, or None if it failed. A failure must never count as a pass."""
+    r = subprocess.run(["gcloud", *args, f"--project={PROJECT}"], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def as_json(*args):
+    out = gcloud(*args, "--format=json")
+    return json.loads(out) if out else None
+
+
+def must(*args):
+    out = gcloud(*args)
+    if out is None:
+        raise SystemExit("A Google Cloud command failed. Wait a minute, then run this again.")
+    return out
+
+
+def visit(rounds):
+    """Ask for every part, several times. Returns how many answers were good, and how many were asked for."""
+    url = must("run", "services", "describe", "partfinder", f"--region={REGION}", "--format=value(status.url)")
+    token = must("auth", "print-identity-token", f"--impersonate-service-account={APP_SA}", f"--audiences={url}", "--include-email")
+    good = 0
+    for part in PARTS * rounds:
+        try:
+            ask = urllib.request.Request(f"{url}/{part}", headers={"Authorization": f"Bearer {token}"})
+            with urllib.request.urlopen(ask, timeout=60) as r:
+                good += "in_stock" in json.load(r)
+        except (OSError, ValueError):
+            pass
+    return good, len(PARTS) * rounds
+END_OF_FILE
+cat &gt; ~/pellworth/break_it.py &lt;&lt;'END_OF_FILE'
+"""Plants one fault in your own Part Finder, in random order. Run it again after each fix."""
+import datetime
+import json
+import os
+import random
+import tempfile
+import time
+
+from pw import BUCKET, NOTES, REGION, RUN_SA, must, visit
+
+
+def permission():
+    must("storage", "buckets", "remove-iam-policy-binding", f"gs://{BUCKET}",
+         f"--member=serviceAccount:{RUN_SA}", "--role=roles/storage.objectViewer")
+
+
+def data():
+    with open(os.path.expanduser("~/pellworth/stock.json")) as f:
+        text = f.read()
+    count = random.choice(["42", "7", "15"])
+    damaged = text.replace(f'"quantity": {count}', f'"quantity": "{count}"')
+    with tempfile.NamedTemporaryFile("w", suffix=".json") as f:
+        f.write(damaged)
+        f.flush()
+        must("storage", "cp", f.name, f"gs://{BUCKET}/stock.json")
+
+
+def setting():
+    where = ("partfinder", f"--region={REGION}")
+    must("run", "services", "update", *where, f"--update-env-vars=BUCKET={BUCKET}-old", "--no-traffic")
+    new = must("run", "services", "describe", *where, "--format=value(status.latestCreatedRevisionName)")
+    must("run", "services", "update-traffic", *where, f"--to-revisions=partfinder-v6=50,{new}=50")
+
+
+FAULTS = {"permission": permission, "data": data, "setting": setting}
+# How many of 8 visits must fail before the fault has clearly taken hold.
+TAKES_HOLD = {"permission": 8, "data": 2, "setting": 1}
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def save():
+    with open(NOTES, "w") as f:
+        json.dump(notes, f)
+
+
+if os.path.exists(NOTES):
+    with open(NOTES) as f:
+        notes = json.load(f)
+else:
+    notes = {"order": random.sample(list(FAULTS), 3), "planted": 0}
+
+good, asked = visit(3)
+if good &lt; asked:
+    if notes["planted"]:
+        raise SystemExit(f"Not fixed yet: {asked - good} of {asked} visits still fail. Go back to the logs.")
+    raise SystemExit("Part Finder is not healthy yet. Finish the steps above first.")
+if notes["planted"] == 3:
+    raise SystemExit("All three faults found and fixed. Go on to the check.")
+
+print("Breaking something. This can take a few minutes.", flush=True)
+name = notes["order"][notes["planted"]]
+FAULTS[name]()
+notes.update(planted=notes["planted"] + 1, since=now(), visits=8)
+save()
+for _ in range(60):
+    good, asked = visit(2)
+    if asked - good &gt;= TAKES_HOLD[name]:
+        break
+    time.sleep(10)
+else:
+    print("The fault has not shown up yet. Wait five minutes before you look.")
+notes["since"] = now()
+good, notes["visits"] = visit(6)
+save()
+print(f"Fault {notes['planted']} of 3 is live. Pellworth reports: {notes['visits'] - good} of the last {notes['visits']} visits failed.")
+END_OF_FILE
+cat &gt; ~/pellworth/look.py &lt;&lt;'END_OF_FILE'
+"""Reads the logs since the last fault was planted, and counts failures by part and by version."""
+import json
+import time
+from collections import Counter
+
+from pw import NOTES, as_json
+
+with open(NOTES) as f:
+    notes = json.load(f)
+query = ('resource.type="cloud_run_revision" AND resource.labels.service_name="partfinder" '
+         f'AND jsonPayload.part:* AND timestamp&gt;="{notes["since"]}"')
+entries = []
+for _ in range(12):  # logs can arrive a little after the visit
+    entries = as_json("logging", "read", query, "--limit=1000") or []
+    if len(entries) &gt;= notes["visits"]:
+        break
+    print("waiting for the logs", flush=True)
+    time.sleep(10)
+
+
+def table(title, key):
+    seen, failed = Counter(), Counter()
+    for e in entries:
+        seen[key(e)] += 1
+        failed[key(e)] += e.get("severity") == "ERROR"
+    print(f"\n{title}")
+    for k in sorted(seen):
+        print(f"  {k:&lt;28}{failed[k]:&gt;3} of {seen[k]} failed")
+
+
+print(f"{len(entries)} visits in the logs")
+table("By part", lambda e: e["jsonPayload"]["part"])
+table("By version", lambda e: e["resource"]["labels"]["revision_name"])
+print("\nWhat the app wrote")
+for why, n in Counter(e["jsonPayload"]["why"] for e in entries if "why" in e["jsonPayload"]).most_common():
+    print(f"  {n:&gt;3} x {why}")
+END_OF_FILE</div><div class="prompt-box good"><span class="label">Break something</span>python3 ~/pellworth/break_it.py</div></div><div class="step"><p><strong>Find it.</strong> The first box counts failures by part and by version. The second shows the last few raw error lines. Decide what the failures have in common <em>before</em> you open a fix.</p><div class="prompt-box good"><span class="label">Count the failures</span>python3 ~/pellworth/look.py</div><div class="prompt-box good"><span class="label">Read the errors</span>gcloud logging read 'resource.type="cloud_run_revision" AND severity&gt;=ERROR AND jsonPayload.why:*' \
+  --freshness=30m --limit=5 --format='table(timestamp, jsonPayload.part, jsonPayload.why)'</div></div><div class="step"><p><strong>Fix it, then break the next one.</strong> Open the one card that matches what you found. Then run <strong>Break something</strong> again. It first checks that your fix worked, then plants the next fault. Repeat until it says <code>All three faults found and fixed</code>.</p><details class="card"><summary><span class="mode live">Live</span>Every part, every version<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>The reason says <code>403</code>: refused. The service lost its permission to read the stock file. Give it back, and wait for it to take effect.</p><div class="prompt-box good"><span class="label">Give it back</span>gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" \
+  --member="serviceAccount:$RUN_SA" --role=roles/storage.objectViewer --format=none
+for i in $(seq 40); do
+  A=$(bash ~/pellworth/ask.sh "$URL" PW-100); echo "$A"
+  case "$A" in *in_stock*) break;; esac; sleep 10
+done</div></div></details><details class="card"><summary><span class="mode live">Live</span>One part, every version<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>The reason is a <code>TypeError</code>: the code met data it did not expect. Compare the live file with your copy. One number has quotes around it, so it is text and cannot be compared with zero. Put the good file back.</p><div class="prompt-box good"><span class="label">Compare, then restore</span>gcloud storage cat "gs://$BUCKET/stock.json" | diff - ~/pellworth/stock.json
+gcloud storage cp ~/pellworth/stock.json "gs://$BUCKET/stock.json"</div></div></details><details class="card"><summary><span class="mode live">Live</span>One version, any part<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>A release you did not make is taking half the visits. Its reason says <code>404</code>: it asks for a file that is not there. Stop the harm first, by sending everyone back to version 6. Then correct the setting, because the next release copies it.</p><div class="prompt-box good"><span class="label">Send everyone back</span>gcloud run services update-traffic partfinder --to-revisions=partfinder-v6=100</div><div class="prompt-box good"><span class="label">Correct the setting</span>gcloud run services describe partfinder --format='value(spec.template.spec.containers[0].env)'
+gcloud run services update partfinder --update-env-vars="BUCKET=$BUCKET" --no-traffic</div></div></details><div class="prompt-box good"><span class="label">Break something</span>python3 ~/pellworth/break_it.py</div></div><div class="step"><p><strong>Check everything.</strong> You want <code>6 of 6 ready</code>. Copy this result now, because the next step removes everything it looks at.</p><div class="prompt-box good"><span class="label">Check</span>cat &gt; ~/pellworth/check6.py &lt;&lt;'END_OF_FILE'
+"""Session 6 check. It only reads, and prints no project IDs or addresses."""
+import json
+import os
+import sys
+
+from pw import BUCKET, NOTES, REGION, RUN_SA, as_json, visit
+
+service = as_json("run", "services", "describe", "partfinder", f"--region={REGION}") or {}
+policy = as_json("storage", "buckets", "get-iam-policy", f"gs://{BUCKET}")
+alerts = as_json("monitoring", "policies", "list") or []
+errors = as_json("logging", "read", 'resource.type="cloud_run_revision" AND resource.labels.service_name="partfinder" '
+                 'AND severity&gt;=ERROR AND jsonPayload.why:*', "--limit=1000") or []
+planted = 0
+if os.path.exists(NOTES):
+    with open(NOTES) as f:
+        planted = json.load(f)["planted"]
+
+good, asked = visit(6)
+roles = None if policy is None else [b["role"] for b in policy.get("bindings", []) if f"serviceAccount:{RUN_SA}" in b["members"]]
+traffic = [t for t in service.get("status", {}).get("traffic", []) if t.get("percent")]
+containers = service.get("spec", {}).get("template", {}).get("spec", {}).get("containers") or [{}]
+settings = {e["name"]: e.get("value") for e in containers[0].get("env", [])}
+watching = [a for a in alerts if a.get("enabled") and a.get("notificationChannels")
+            and any('"partfinder"' in c.get("conditionMatchedLog", {}).get("filter", "") for c in a.get("conditions", []))]
+reasons = " ".join(e["jsonPayload"]["why"] for e in errors)
+
+checks = [
+    (f"Every part answers, {good} of {asked} visits", good == asked, "Something is still broken. Run look.py again"),
+    ("The service may read the stock file, and nothing more", roles == ["roles/storage.objectViewer"], "Use the fix for 'every part, every version'"),
+    ("All visitors are on version 6", [t.get("revisionName") for t in traffic] == ["partfinder-v6"], "Use the fix for 'one version'"),
+    ("The next release will start from the right settings", settings.get("BUCKET") == BUCKET and "DB_PASSWORD" not in settings, "Run the second box of the fix for 'one version'"),
+    ("An alert emails you when an error is logged", bool(watching), "Run step 3 again"),
+    ("The logs explain all three faults", planted == 3 and all(w in reasons for w in ("refused: 403", "refused: 404", "TypeError")), "Run break_it.py until it says all three are fixed"),
+]
+for name, ok, hint in checks:
+    print(f"PASS  {name}" if ok else f"TODO  {name}\n      {hint}")
+done = sum(bool(ok) for _, ok, _ in checks)
+print(f"\n{done} of {len(checks)} ready")
+sys.exit(done != len(checks))
+END_OF_FILE
+python3 ~/pellworth/check6.py</div></div><div class="step"><p><strong>Take it all down.</strong> First, open <a href="https://console.cloud.google.com/billing">Billing</a>, then <strong>Budgets and alerts</strong>. Delete the budget alert and the spend cap you made in session 1. They belong to your billing account, so check their names. Then the box below disconnects billing and shuts the project down. Answer <code>Y</code> when asked. You want <code>DELETE_REQUESTED</code>.</p><div class="prompt-box good"><span class="label">Shut the project down</span>echo "About to shut down: $PROJECT_ID"
+gcloud billing projects unlink "$PROJECT_ID" --format='value(billingEnabled)'
+gcloud projects delete "$PROJECT_ID"
+gcloud projects describe "$PROJECT_ID" --format='value(lifecycleState)'</div></div></div>
+    <div class="callout tip"><p><strong>If Cloud Shell disconnects.</strong> Run the first box again, then go on from the step you were on. The tools remember which faults you have had.</p></div>
+    <div class="callout tip"><p><strong>What "shut down" means.</strong> The project stops working at once and billing stops. For 30 days you can still restore it with <code>gcloud projects undelete</code>, though some stored files may go sooner. Charges from before the shutdown can still take a day or two to appear. Your files in <code>~/pellworth</code> stay, because Cloud Shell belongs to you and not to the project.</p></div>
+    <div class="callout tip"><p><strong>Want to keep Part Finder?</strong> Stop before step 8. With no visitors it costs close to nothing, and your alert and spend cap stay on.</p></div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker"><span class="klabel">Homework</span><h2>After the course</h2><span class="tag exercise">15 min</span></div>
+    <ol>
+      <li><strong>Write the incident note.</strong> For one fault, write four lines for Pellworth: what people saw, what caused it, how you fixed it, and what will stop it next time.</li>
+      <li><strong>Prevent one.</strong> Which of the three faults could a check before release have caught? What would the check do?</li>
+      <li><strong>Check the bill.</strong> In two days, open Billing reports. The line for this project should be flat.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+    <p>Clear all three and session 6 gets stamped in your passport.</p>
+    <div class="quiz-q" data-answer="2"><p class="qtext">1 · Errors start. Every part is affected, but only visits answered by the newest version fail. What do you do first?</p><button class="qopt" type="button">A · Restore the stock file</button><button class="qopt" type="button">B · Give the service more permissions</button><button class="qopt" type="button">C · Send visitors back to the last good version</button><button class="qopt" type="button">D · Read the new code line by line</button><p class="qwhy">The failures share a version, so the cause is in the release. Going back stops the harm in seconds. Then you can look for the cause without anyone waiting.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">2 · Which log line helps most at 3 in the morning?</p><button class="qopt" type="button">A · failed, part PW-200, why: stock file refused: 403</button><button class="qopt" type="button">B · ERROR</button><button class="qopt" type="button">C · something broke</button><button class="qopt" type="button">D · answered</button><p class="qwhy">It says which visit failed and why. You can search and count by each of those. The others only tell you what the alert already did.</p></div><div class="quiz-q" data-answer="1"><p class="qtext">3 · You shut the project down by mistake. What now?</p><button class="qopt" type="button">A · Nothing can be done</button><button class="qopt" type="button">B · Restore it within 30 days, and link billing again yourself</button><button class="qopt" type="button">C · Create a new project with the same ID</button><button class="qopt" type="button">D · Restart Cloud Shell</button><p class="qwhy">A shut-down project waits 30 days, and an owner can restore it. Billing is not linked again for you, and some stored files may be deleted sooner. A project ID can never be used twice.</p></div>
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+    <div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Writing logs that Cloud Run understands</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/logging">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">The special fields in a JSON log line</span><span class="note"><a href="https://docs.cloud.google.com/logging/docs/structured-logging">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Searching logs</span><span class="note"><a href="https://docs.cloud.google.com/logging/docs/view/logging-query-language">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Alerts that start from a log line</span><span class="note"><a href="https://docs.cloud.google.com/logging/docs/alerting/log-based-alerts">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Metrics you get without setup</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/monitoring">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Going back to an earlier version</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Shutting down and restoring a project</span><span class="note"><a href="https://docs.cloud.google.com/resource-manager/docs/delete-restore-projects">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Pellworth Parts</span><span class="note">Constructed example; the faults are planted</span></div></div>
+    <p>Helps with the operations parts of the Associate Cloud Engineer exam: logs, metrics, alerts and managing a running service. Exporting logs to other places and custom metrics are not covered here.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2"><div class="cheat-item"><b>First question</b><span>Who fails, and what do they share?</span></div><div class="cheat-item"><b>Read errors</b><span>gcloud logging read 'severity&gt;=ERROR' --limit=5</span></div><div class="cheat-item"><b>Stop the harm</b><span>gcloud run services update-traffic NAME --to-revisions=GOOD=100</span></div><div class="cheat-item"><b>Write logs</b><span>One line of JSON: severity, message, which item, why.</span></div><div class="cheat-item"><b>After a rollback</b><span>Correct the setting too. The next release copies it.</span></div><div class="cheat-item"><b>End everything</b><span>gcloud projects delete PROJECT_ID</span></div></div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">You finished</span>
+    <p>You set limits on a project, released a service and took it back, gave it its own identity, connected it to private data, moved it to another home, and found three faults from the logs. Then you turned it all off. That is the full life of a small cloud service.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 6 of 6 · learn-google-cloud-engineer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/group-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

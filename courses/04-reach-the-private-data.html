@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 4 of 6. Connect a Cloud Run service to a Postgres database with no public address, break the network on purpose, and delete everything that bills.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Reach the private data - learn google cloud engineer with phoebe">
+<meta property="og:description" content="Session 4 of 6. Connect a Cloud Run service to a Postgres database with no public address, break the network on purpose, and delete everything that bills.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-google-cloud-engineer-with-phoebe/courses/04-reach-the-private-data.html">
+<!-- social:end -->
+<title>Session 4 · Reach the private data - learn google cloud engineer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-google-cloud-engineer-with-phoebe</a> / Session 4 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Google Cloud Engineer: Hands-On · Session 4 of 6</div>
+    <h1>Reach the <span class="accent">private</span> data</h1>
+    <p class="sub">Pellworth's stock lives in a database that must never be on the internet. Build a private way in, keep the password out of sight, then bring the bill back to zero.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Challenging</span>
+      <span class="chip audience">Data and AI people new to running Google Cloud</span>
+      <span class="chip audience">Needs your service from session 3</span>
+      <span class="chip time">45 min + waiting time</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Start</span>
+      <span class="a2" style="flex:4">3-18 · Networks, faults, addresses</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: private data, then delete</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we are</h2></div>
+    <p class="lede">Part Finder reads its stock from a file. That worked for four parts. <strong>Pellworth Parts</strong>, our constructed example, keeps its real stock in a Postgres database, and will not put that database on the internet. Your job is to give Part Finder a private way in.</p>
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = more depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+    <div class="callout win"><p><strong>★ What you walk out with.</strong> A service that reaches a database strangers cannot see, one failure you caused and fixed, and proof that nothing is left on the bill.</p></div>
+    <div class="callout tip"><p><strong>Start the slow part now.</strong> Google needs several minutes to build a database, sometimes more than ten. Do <a href="#demo-1">steps 1 to 3</a> first, then read parts 1 to 3 while it works.</p></div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker"><span class="klabel">Part 1 · covers private networks</span><h2>A database with no front door</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">Some addresses only mean something inside a private network. Every address starting with <code>10.</code> is one of them. Give the database one of those and nothing else, and the internet has nowhere to knock.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The technician app calls Part Finder over the internet. Part Finder borrows an address in your own network, which is joined by peering to a Google network where Postgres lives at a private address. There is no path from the internet straight to Postgres.">
+<defs><filter id="g4aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g4aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14261A" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g4aH { font: 800 13px Inter, sans-serif; fill: #14261A; } .g4aS { font: 400 12px Inter, sans-serif; fill: #4B5E51; } .g4aG { font: 700 12px Inter, sans-serif; fill: #0D4F22; }</style>
+<g filter="url(#g4aSk)" stroke="#14261A" stroke-width="2" fill="none" stroke-linecap="round"><rect x="250" y="62" width="250" height="150" rx="14" stroke="#137333"/><rect x="600" y="62" width="230" height="150" rx="14" stroke="#6B4A00"/><rect x="20" y="112" width="150" height="64" rx="10" fill="#FFFFFF"/><rect x="285" y="112" width="180" height="64" rx="10" fill="#E6F4EA"/><rect x="630" y="112" width="170" height="64" rx="10" fill="#FEF7E0"/><path d="M172 144 L279 144" marker-end="url(#g4aAr)"/><path d="M467 144 L624 144" marker-end="url(#g4aAr)"/><path d="M95 178 L95 258 L715 258 L715 232" stroke-dasharray="4 9"/></g><text class="g4aH" x="20" y="36">THE DATABASE HAS NO FRONT DOOR ON THE INTERNET</text><text class="g4aH" x="95" y="140" text-anchor="middle">Technician app</text><text class="g4aS" x="95" y="160" text-anchor="middle">on the internet</text><text class="g4aH" x="375" y="140" text-anchor="middle">Part Finder</text><text class="g4aS" x="375" y="160" text-anchor="middle">borrows 10.10.0.x</text><text class="g4aH" x="715" y="140" text-anchor="middle">Postgres</text><text class="g4aS" x="715" y="160" text-anchor="middle">lives at 10.20.x.x</text><text class="g4aG" x="375" y="90" text-anchor="middle">Your network</text><text class="g4aG" x="715" y="90" text-anchor="middle">Google's network</text><text class="g4aG" x="550" y="132" text-anchor="middle">peering</text><text class="g4aS" x="405" y="280" text-anchor="middle">No path here: a private address means nothing on the internet.</text></svg><figcaption>🔍 Click to zoom - the only way to the data is through the service</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>Four words you will meet<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>Network</strong>: your own private space in Google Cloud. <strong>Subnet</strong>: a range of addresses inside it, in one region. <strong>Peering</strong>: a join between two networks, so private addresses work across both. <strong>Firewall rule</strong>: a statement about which traffic may enter or leave.</p><p>The database does not sit in your network. Google runs it in a network of its own, and peering connects the two.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>Is there another way to do this?<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Yes. Google also offers Private Service Connect, and now recommends it over the method used here, because it allows connections from more than one network. This lab uses peering: it needs fewer parts, and you will meet it in many existing projects.</p></div></details>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker"><span class="klabel">Part 2 · covers finding faults</span><h2>How it fails tells you where to look</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">When a service cannot use its database, people often start changing passwords. Look at the kind of failure first. It halves the search.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two kinds of failure. Silence: Part Finder calls Postgres and nothing comes back, so look at the network. A clear no: Postgres answers at once that the password is wrong, so look at identity.">
+<defs><filter id="g4bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g4bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14261A" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g4bH { font: 800 13px Inter, sans-serif; fill: #14261A; } .g4bS { font: 400 12px Inter, sans-serif; fill: #4B5E51; } .g4bG { font: 700 12px Inter, sans-serif; fill: #0D4F22; }</style>
+<g filter="url(#g4bSk)" stroke="#14261A" stroke-width="2" fill="none" stroke-linecap="round"><rect x="20" y="80" width="120" height="60" rx="10" fill="#E6F4EA"/><rect x="280" y="80" width="120" height="60" rx="10" fill="#FEF7E0"/><rect x="450" y="80" width="120" height="60" rx="10" fill="#E6F4EA"/><rect x="710" y="80" width="120" height="60" rx="10" fill="#FEF7E0"/><path d="M142 110 L205 110" stroke-dasharray="4 8"/><path d="M572 98 L704 98" marker-end="url(#g4bAr)"/><path d="M706 124 L576 124" marker-end="url(#g4bAr)"/></g><text class="g4bH" x="20" y="36">SILENCE</text><text class="g4bH" x="450" y="36">A CLEAR NO</text><text class="g4bH" x="80" y="115" text-anchor="middle">Part Finder</text><text class="g4bH" x="340" y="115" text-anchor="middle">Postgres</text><text class="g4bH" x="510" y="115" text-anchor="middle">Part Finder</text><text class="g4bH" x="770" y="115" text-anchor="middle">Postgres</text><text class="g4bG" x="172" y="92" text-anchor="middle">hello?</text><text class="g4bG" x="638" y="88" text-anchor="middle">hello, let me in</text><text class="g4bG" x="638" y="146" text-anchor="middle">wrong password</text><text class="g4bS" x="20" y="184">You wait, then give up. Look at the network:</text><text class="g4bS" x="20" y="202">address, connection, firewall.</text><text class="g4bS" x="450" y="184">The answer is instant. Look at identity:</text><text class="g4bS" x="450" y="202">user, password, permission.</text></svg><figcaption>🔍 Click to zoom - how it fails tells you where to look</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>Two locks on the same data<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>The private network decides who can knock. The database user decides what they may do once inside. You need both.</p><p>A new database user in Cloud SQL gets wide rights unless you say otherwise. So you create a role that can read one table, and give the user that role. If someone takes over Part Finder, they can read stock levels, and they cannot change them.</p></div></details>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker"><span class="klabel">Part 3 · covers address ranges</span><h2>Pick addresses that will not clash</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">You choose the ranges once, and changing them later is painful. Two rules cover most of it: big enough, and no overlap with a network you may need to join.</p>
+    <div class="bill" id="plan"></div>
+    <div class="callout tip"><p><strong>Reading a range.</strong> The number after the slash works backwards: a smaller number is a bigger range. <code>/26</code> holds 64 addresses, and <code>/25</code> holds 128.</p></div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker"><span class="klabel">Build-along</span><h2>A private way in, then the bill back to zero</h2><span class="tag demo">★ 22 min + waiting time · everyone builds</span></div>
+    <p class="lede">Keep one Cloud Shell tab open, and copy one box at a time. Leave time to finish step 9 in the same sitting.</p>
+    <div class="callout win"><p><strong>What this costs.</strong> The database bills from the moment it exists: about 1.3 US cents an hour with its storage, at the default prices on Google's page. Your region may cost more. For one sitting that is a few cents. Forgotten for a month it is about $9, more than your $8 alert. Your spend cap will not stop it.</p></div>
+    <div class="steps"><div class="step"><p><strong>Get back to your service.</strong> Open <a href="https://shell.cloud.google.com">Cloud Shell</a> with your personal account. You want <code>6 of 6 ready</code> from session 3.</p><div class="prompt-box good"><span class="label">Come back</span>source ~/pellworth/env.sh
+gcloud config set project "$PROJECT_ID"
+gcloud config set run/region "$REGION"
+cd ~/pellworth/partfinder
+URL=$(gcloud run services describe partfinder --format='value(status.url)')
+python3 ~/pellworth/check3.py</div></div><div class="step"><p><strong>Build a small private network.</strong> You choose two ranges of addresses. Part Finder borrows from the first. Google places the database in the second. The last command joins your network to Google's, and can take a few minutes.</p><div class="prompt-box good"><span class="label">Network and ranges</span>gcloud services enable compute.googleapis.com servicenetworking.googleapis.com \
+  sqladmin.googleapis.com secretmanager.googleapis.com
+gcloud compute networks create pellworth-net --subnet-mode=custom
+gcloud compute networks subnets create pellworth-run \
+  --network=pellworth-net --region="$REGION" --range=10.10.0.0/26
+gcloud compute addresses create pellworth-db-range --global --purpose=VPC_PEERING \
+  --addresses=10.20.0.0 --prefix-length=16 --network=pellworth-net
+gcloud services vpc-peerings connect --service=servicenetworking.googleapis.com \
+  --ranges=pellworth-db-range --network=pellworth-net</div></div><div class="step"><p><strong>Start the database. The meter starts too.</strong> <code>--no-assign-ip</code> means no public address. <code>--async</code> hands you back the terminal while Google builds. Go and read parts 1 to 3 now.</p><div class="prompt-box good"><span class="label">Create Postgres</span>gcloud sql instances create pellworth-db \
+  --database-version=POSTGRES_17 --edition=enterprise --tier=db-f1-micro \
+  --region="$REGION" --storage-size=10 --no-backup \
+  --network=pellworth-net --no-assign-ip --async</div></div><div class="step"><p><strong>Make a password nobody sees.</strong> It is random, goes straight into Secret Manager, and never appears on your screen or in your code. Only Part Finder's identity may read it.</p><div class="prompt-box good"><span class="label">Store the password</span>openssl rand -hex 24 | tr -d '\n' | gcloud secrets create partfinder-db-password \
+  --replication-policy=automatic --data-file=-
+gcloud secrets add-iam-policy-binding partfinder-db-password \
+  --member="serviceAccount:$RUN_SA" --role=roles/secretmanager.secretAccessor --format=none</div></div><div class="step"><p><strong>Fill the database without opening it.</strong> Your terminal cannot reach a private address either. So you put a file in the bucket and ask Google to import it. The file also creates <code>stock_reader</code>, a role that may read one table. Create the user with that role: without it, a new user gets far wider rights.</p><div class="prompt-box good"><span class="label">Wait until it is ready</span>for i in $(seq 60); do
+  S=$(gcloud sql instances describe pellworth-db --format='value(state)'); echo "$S"
+  [ "$S" = RUNNABLE ] &amp;&amp; break; sleep 20
+done</div><div class="prompt-box good"><span class="label">Import the stock</span>cat &gt; ~/pellworth/stock.sql &lt;&lt;'END_OF_FILE'
+DROP TABLE IF EXISTS stock;
+CREATE TABLE stock (part text PRIMARY KEY, quantity integer NOT NULL, arrives_in_days integer);
+INSERT INTO stock VALUES ('PW-100', 42, 1), ('PW-200', 7, 1), ('PW-300', 0, NULL), ('PW-400', 15, 2);
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'stock_reader') THEN CREATE ROLE stock_reader; END IF;
+END $$;
+GRANT SELECT ON stock TO stock_reader;
+END_OF_FILE
+gcloud storage cp ~/pellworth/stock.sql "gs://$BUCKET/stock.sql"
+DB_SA=$(gcloud sql instances describe pellworth-db --format='value(serviceAccountEmailAddress)')
+gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" \
+  --member="serviceAccount:$DB_SA" --role=roles/storage.objectViewer --format=none
+gcloud sql databases create pellworth --instance=pellworth-db
+for i in $(seq 15); do
+  gcloud sql import sql pellworth-db "gs://$BUCKET/stock.sql" \
+    --database=pellworth --user=postgres --quiet &amp;&amp; break
+  echo "not yet"; sleep 20
+done</div><div class="prompt-box good"><span class="label">Create a read-only user</span>gcloud sql users create partfinder --instance=pellworth-db --database-roles=stock_reader \
+  --password="$(gcloud secrets versions access 1 --secret=partfinder-db-password)"</div></div><div class="step"><p><strong>Deploy version 5, to nobody.</strong> The app now asks the database. <code>--network</code> and <code>--subnet</code> let it borrow an address in your network. <code>--update-secrets</code> hands it the password at start. <code>--concurrency</code> keeps a small database from getting too many connections. Then ask it, as the technician app. The first answers may fail for a minute while the connection starts.</p><div class="prompt-box good"><span class="label">Version 5 of the app</span>cat &gt; main.py &lt;&lt;'END_OF_FILE'
+"""Part Finder: is this part in stock? Asks a Postgres database that has no public address."""
+import json
+import os
+import ssl
+import traceback
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import pg8000.native
+from pg8000.exceptions import DatabaseError, InterfaceError
+
+REVISION = os.environ.get("K_REVISION", "local")  # Cloud Run fills this in
+# Encrypt the connection. The server is found by its private address, not by a certificate name.
+TLS = ssl.create_default_context()
+TLS.check_hostname = False
+TLS.verify_mode = ssl.CERT_NONE
+
+
+def look_up(part):
+    db = pg8000.native.Connection(
+        "partfinder", host=os.environ["DB_HOST"], port=int(os.environ.get("DB_PORT", "5432")), database="pellworth",
+        password=os.environ["DB_PASSWORD"], ssl_context=TLS, timeout=5)
+    try:
+        return db.run("SELECT quantity, arrives_in_days FROM stock WHERE part = :part", part=part)
+    finally:
+        db.close()
+
+
+def answer(part):
+    if not part:
+        return 200, {"service": "Part Finder"}
+    try:
+        rows = look_up(part)
+    except (InterfaceError, OSError) as e:  # silence: nothing answered at that address
+        print(f"network problem: {e}")  # goes to Cloud Logging
+        return 500, {"error": "cannot reach the database"}
+    except DatabaseError as e:  # an answer, and the answer was no
+        print(f"database refused: {e}")
+        return 500, {"error": "the database said no"}
+    if not rows:
+        return 404, {"error": "unknown part"}
+    quantity, days = rows[0]
+    return 200, {"part": part, "in_stock": quantity &gt; 0, "arrives_in_days": days, "source": "database"}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        try:
+            status, body = answer(self.path.strip("/").upper())
+        except Exception:
+            traceback.print_exc()
+            status, body = 500, {"error": "something broke"}
+        body["served_by"] = REVISION
+        data = json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128  # the default of 5 drops visitors when many arrive at once
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "8080"))
+    Server(("0.0.0.0", port), Handler).serve_forever()
+END_OF_FILE
+cat &gt; Dockerfile &lt;&lt;'END_OF_FILE'
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1
+WORKDIR /app
+RUN pip install --no-cache-dir pg8000==1.31.8
+COPY main.py .
+CMD ["python", "main.py"]
+END_OF_FILE
+cat &gt; ~/pellworth/ask.sh &lt;&lt;'END_OF_FILE'
+#!/usr/bin/env bash
+# Ask Part Finder as the technician app: ask.sh ADDRESS PART
+source "$HOME/pellworth/env.sh"
+SERVICE=$(gcloud run services describe partfinder --project="$PROJECT_ID" --region="$REGION" --format='value(status.url)')
+# The token names the service itself, even when we call a test address.
+TOKEN=$(gcloud auth print-identity-token --impersonate-service-account="$APP_SA" \
+  --audiences="$SERVICE" --include-email 2&gt;/dev/null)
+curl -s -H "Authorization: Bearer $TOKEN" "$1/$2"; echo
+END_OF_FILE</div><div class="prompt-box good"><span class="label">Deploy quietly</span>DB_HOST=$(gcloud sql instances describe pellworth-db --format='value(ipAddresses[0].ipAddress)')
+gcloud run deploy partfinder --source . \
+  --network=pellworth-net --subnet=pellworth-run --vpc-egress=private-ranges-only \
+  --update-env-vars="DB_HOST=$DB_HOST" \
+  --update-secrets=DB_PASSWORD=partfinder-db-password:1 --concurrency=10 \
+  --no-traffic --tag=candidate --revision-suffix=v5</div><div class="prompt-box good"><span class="label">Ask it</span>CANDIDATE=$(gcloud run services describe partfinder --format=json | python3 -c '
+import json, sys
+traffic = json.load(sys.stdin)["status"]["traffic"]
+print(next(t["url"] for t in traffic if t.get("tag") == "candidate"))')
+for i in $(seq 30); do
+  A=$(bash ~/pellworth/ask.sh "$CANDIDATE" PW-100); echo "$A"
+  case "$A" in *"in_stock"*) break;; esac; sleep 10
+done</div></div><div class="step"><p><strong>Break the network on purpose.</strong> Add a firewall rule that blocks Postgres traffic leaving your network. Watch how it fails: about five seconds of silence, then <code>cannot reach the database</code>. The password is still right. Then repair it.</p><div class="prompt-box good"><span class="label">Block it</span>gcloud compute firewall-rules create block-postgres --network=pellworth-net \
+  --direction=EGRESS --action=DENY --rules=tcp:5432 --destination-ranges=0.0.0.0/0
+for i in $(seq 30); do
+  A=$(bash ~/pellworth/ask.sh "$CANDIDATE" PW-100); echo "$A"
+  case "$A" in *"cannot reach"*) break;; esac; sleep 10
+done</div><div class="prompt-box good"><span class="label">Repair it</span>gcloud compute firewall-rules delete block-postgres --quiet
+for i in $(seq 30); do
+  A=$(bash ~/pellworth/ask.sh "$CANDIDATE" PW-100); echo "$A"
+  case "$A" in *"in_stock"*) break;; esac; sleep 10
+done</div></div><div class="step"><p><strong>Release, and prove it.</strong> The script only reads, and prints no project IDs, addresses or passwords. You want <code>6 of 6 ready</code>. Copy this result before you go on.</p><div class="prompt-box good"><span class="label">Release and check</span>gcloud run services update-traffic partfinder --to-latest --remove-tags=candidate
+cat &gt; ~/pellworth/check4.py &lt;&lt;'END_OF_FILE'
+"""Session 4 check. It only reads, and prints no project IDs, addresses or passwords.
+Run it as it is while the database exists, and with the word "gone" after you delete it."""
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+
+project, region = os.environ["PROJECT_ID"], os.environ["REGION"]
+run_sa, app_sa = os.environ["RUN_SA"], os.environ["APP_SA"]
+
+
+def gcloud(*args):
+    """The command's output, or None if it failed. A failure must never count as a pass."""
+    r = subprocess.run(["gcloud", *args, f"--project={project}"], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def as_json(*args):
+    out = gcloud(*args, "--format=json")
+    return json.loads(out) if out else None
+
+
+def call(url, token=None):
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        return e.code, {}
+    except (OSError, ValueError):
+        return 0, {}
+
+
+service = as_json("run", "services", "describe", "partfinder", f"--region={region}") or {}
+url = service.get("status", {}).get("url", "")
+token = gcloud("auth", "print-identity-token", f"--impersonate-service-account={app_sa}", f"--audiences={url}", "--include-email") if url else None
+status, body = call(f"{url}/PW-100", token) if token else (0, {})
+stranger, _ = call(f"{url}/PW-100") if url else (0, {})
+databases = as_json("sql", "instances", "list")
+
+if sys.argv[1:] == ["gone"]:
+    checks = [
+        ("No database is left running or stopped", databases == [], "Run step 9 again"),
+        ("Visitors are back on version 4, and it works", status == 200 and body.get("served_by") == "partfinder-v4", "Run the first box of step 9 again"),
+        ("Strangers are still refused", stranger in (401, 403), "Go back to session 3, step 8"),
+    ]
+else:
+    template = service.get("spec", {}).get("template", {})
+    settings = {e["name"]: e for c in template.get("spec", {}).get("containers", []) for e in c.get("env", [])}
+    password = settings.get("DB_PASSWORD", {})
+    network = template.get("metadata", {}).get("annotations", {}).get("run.googleapis.com/network-interfaces", "")
+    kinds = [ip.get("type") for d in databases or [] if d.get("name") == "pellworth-db" for ip in d.get("ipAddresses", [])]
+    policy = as_json("secrets", "get-iam-policy", "partfinder-db-password") or {}
+    readers = [m for b in policy.get("bindings", []) if b["role"] == "roles/secretmanager.secretAccessor" for m in b["members"]]
+    rules = as_json("compute", "firewall-rules", "list", "--filter=name=block-postgres")
+    checks = [
+        ("The database has a private address and no public one", kinds == ["PRIVATE"], "Run step 3 again"),
+        ("Part Finder is connected to your network", "pellworth-net" in network, "Run step 6 again"),
+        ("The password comes from Secret Manager", "secretKeyRef" in password.get("valueFrom", {}), "Run step 6 again"),
+        ("Only Part Finder may read the password", readers == [f"serviceAccount:{run_sa}"], "Run step 4 again"),
+        ("Your firewall experiment is cleaned up", rules == [], "Run the repair box in step 7"),
+        ("The app gets its answer from the database", status == 200 and body.get("source") == "database" and body.get("served_by") == "partfinder-v5",
+         "Run step 8 again, then wait two minutes"),
+    ]
+for name, good, hint in checks:
+    print(f"PASS  {name}" if good else f"TODO  {name}\n      {hint}")
+done = sum(bool(good) for _, good, _ in checks)
+print(f"\n{done} of {len(checks)} ready")
+sys.exit(done != len(checks))
+END_OF_FILE
+python3 ~/pellworth/check4.py</div></div><div class="step"><p><strong>Delete the database. Do not skip this.</strong> First move visitors back to version 4, which reads the file. It never went away. Then delete. Answer <code>y</code> to delete the database, and <code>n</code> if you are asked about a final backup: the data is invented, and <code>stock.sql</code> can rebuild it. You want <code>3 of 3 ready</code>.</p><div class="prompt-box good"><span class="label">Back to version 4</span>gcloud run services update-traffic partfinder --to-revisions=partfinder-v4=100
+bash ~/pellworth/ask.sh "$URL" PW-100</div><div class="prompt-box good"><span class="label">Delete the database</span>gcloud sql instances delete pellworth-db</div><div class="prompt-box good"><span class="label">Prove it is gone</span>python3 ~/pellworth/check4.py gone</div></div></div>
+    <div class="callout tip"><p><strong>If Cloud Shell disconnects.</strong> Run the first box again. If a command says something already exists, that step already worked: go to the next box. If you are in step 7, first run the first four lines of the box called "Ask it" to set <code>CANDIDATE</code>.</p></div>
+    <div class="callout tip"><p><strong>If you must stop halfway.</strong> Run step 9 anyway. You can create the database again next time.</p></div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 5</h2><span class="tag exercise">15 min</span></div>
+    <ol>
+      <li><strong>Check the bill.</strong> Tomorrow, open Billing reports and find the line for Cloud SQL. Did it stop growing?</li>
+      <li><strong>Sort the failures.</strong> For each of these, say silence or a clear no: wrong password, missing firewall permission, table the user may not read, wrong private address.</li>
+      <li><strong>Ask it at work.</strong> Pick one database your team uses. Does it have a public address? Who would know?</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+    <p>Clear all three and session 4 gets stamped in your passport.</p>
+    <div class="quiz-q" data-answer="0"><p class="qtext">1 · Your service waits five seconds, then gives up on the database. Where do you look first?</p><button class="qopt" type="button">A · The network: address, connection, firewall</button><button class="qopt" type="button">B · The password</button><button class="qopt" type="button">C · The user's permissions on the table</button><button class="qopt" type="button">D · The code that formats the answer</button><p class="qwhy">Silence means nothing answered. A wrong password or a missing permission gets an instant, clear refusal.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">2 · The database has no public address. What does that protect you from?</p><button class="qopt" type="button">A · A bug in Part Finder</button><button class="qopt" type="button">B · A teammate with too many permissions</button><button class="qopt" type="button">C · A forgotten bill</button><button class="qopt" type="button">D · Strangers on the internet trying to connect to it</button><p class="qwhy">It removes one way in, and it is a big one. The service can still be misused, which is why its database user can only read one table.</p></div><div class="quiz-q" data-answer="2"><p class="qtext">3 · You finish the lab and close your laptop. Your spend cap is still armed. Is that enough?</p><button class="qopt" type="button">A · Yes, the cap covers the whole project</button><button class="qopt" type="button">B · Yes, an idle database is free</button><button class="qopt" type="button">C · No, a database bills until you delete it, and the cap does not cover it</button><button class="qopt" type="button">D · No, the cap only works during office hours</button><p class="qwhy">Your cap watches Cloud Run. A database bills for every hour it runs. Stopping it helps, but storage is still charged.</p></div>
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+    <div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Joining your network to Google's for a private database</span><span class="note"><a href="https://docs.cloud.google.com/sql/docs/postgres/configure-private-services-access">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Creating Postgres with no public address</span><span class="note"><a href="https://docs.cloud.google.com/sql/docs/postgres/configure-private-ip">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Letting Cloud Run into your network, and subnet size</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Giving a service a password safely</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/configuring/services/secrets">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Importing a SQL file from a bucket</span><span class="note"><a href="https://docs.cloud.google.com/sql/docs/postgres/import-export/import-export-sql">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">What a new database user may do</span><span class="note"><a href="https://docs.cloud.google.com/sql/docs/postgres/create-manage-users">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Blocking traffic with firewall rules</span><span class="note"><a href="https://docs.cloud.google.com/sdk/gcloud/reference/compute/firewall-rules/create">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Calling a test address with the right token</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/authenticating/service-to-service">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Database prices, stopping and deleting</span><span class="note"><a href="https://cloud.google.com/sql/pricing">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Pellworth Parts</span><span class="note">Constructed example; the stock table and the office network are invented</span></div></div>
+    <p>Helps with the networking and database parts of the Associate Cloud Engineer exam: networks, subnets, firewall rules, private addresses and Cloud SQL. Load balancers, VPNs and shared networks are not covered here.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 4 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2"><div class="cheat-item"><b>Silence</b><span>Network: address, connection, firewall.</span></div><div class="cheat-item"><b>Instant no</b><span>Identity: user, password, permission.</span></div><div class="cheat-item"><b>Join the network</b><span>--network=NET --subnet=SUBNET --vpc-egress=private-ranges-only</span></div><div class="cheat-item"><b>Give a password</b><span>--update-secrets=NAME=SECRET:1</span></div><div class="cheat-item"><b>Read-only user</b><span>Create the role in SQL first, then add --database-roles=ROLE</span></div><div class="cheat-item"><b>End the bill</b><span>gcloud sql instances delete NAME</span></div></div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Part Finder is a container, and a container can live in more than one place. In session 5 you run the same one on Kubernetes, compare the work and the cost, and delete the cluster before it bills you.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 4 of 6 · learn-google-cloud-engineer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/net-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

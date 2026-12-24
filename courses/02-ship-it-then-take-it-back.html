@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 2 of 6. Put a small service online with one command, send 10% of visitors to a new version, and roll back when it fails.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Ship it, then take it back - learn google cloud engineer with phoebe">
+<meta property="og:description" content="Session 2 of 6. Put a small service online with one command, send 10% of visitors to a new version, and roll back when it fails.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-google-cloud-engineer-with-phoebe/courses/02-ship-it-then-take-it-back.html">
+<!-- social:end -->
+<title>Session 2 · Ship it, then take it back - learn google cloud engineer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-google-cloud-engineer-with-phoebe</a> / Session 2 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Google Cloud Engineer: Hands-On · Session 2 of 6</div>
+    <h1>Ship it, then take it <span class="accent">back</span></h1>
+    <p class="sub">Put a small service online with one command. Send a few visitors to a new version, watch it fail, and undo it without rebuilding anything.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Data and AI people new to running Google Cloud</span>
+      <span class="chip audience">Needs your project from session 1</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Start</span>
+      <span class="a2" style="flex:4">3-18 · Deploys, traffic, release size</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: ship, break, roll back</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we are</h2></div>
+    <p class="lede">Session 1 gave you a project with an alert and a spend cap. Now <strong>Pellworth Parts</strong>, our constructed example, gets its first service. Part Finder answers one question for a technician: is this part in stock? You will put it online, improve it, find out the improvement is broken, and undo it.</p>
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = more depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+    <div class="callout win"><p><strong>★ What you walk out with.</strong> A live service on its third version, one rollback you did yourself, and a script that says <code>5 of 5 ready</code>.</p></div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker"><span class="klabel">Part 1 · covers deploying</span><h2>One command, four jobs</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">You run one command in a folder of code and get back a web address. In between, four things happen, and each can fail in its own way.</p>
+    <figure class="zoomable"><svg viewBox="0 0 840 276" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One deploy command does four jobs. It uploads your folder, Cloud Build builds the container, Artifact Registry stores it, and Cloud Run starts it as a new revision with a public web address.">
+<defs><filter id="g2aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g2aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14261A" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g2aH { font: 800 13px Inter, sans-serif; fill: #14261A; } .g2aS { font: 400 12px Inter, sans-serif; fill: #4B5E51; } .g2aG { font: 700 12px Inter, sans-serif; fill: #0D4F22; }</style>
+<g filter="url(#g2aSk)" stroke="#14261A" stroke-width="2" fill="none" stroke-linecap="round"><rect x="20" y="70" width="170" height="92" rx="10" fill="#E6F4EA"/><path d="M192 116 L226 116" marker-end="url(#g2aAr)"/><rect x="230" y="70" width="170" height="92" rx="10" fill="#E6F4EA"/><path d="M402 116 L436 116" marker-end="url(#g2aAr)"/><rect x="440" y="70" width="170" height="92" rx="10" fill="#E6F4EA"/><path d="M612 116 L646 116" marker-end="url(#g2aAr)"/><rect x="650" y="70" width="170" height="92" rx="10" fill="#FEF7E0"/><path d="M735 164 L735 200" marker-end="url(#g2aAr)"/><rect x="650" y="204" width="170" height="48" rx="10" fill="#FFFFFF"/></g><text class="g2aH" x="20" y="36">ONE COMMAND, FOUR JOBS</text><text class="g2aH" x="105" y="100" text-anchor="middle">1 · Your folder</text><text class="g2aS" x="105" y="124" text-anchor="middle">main.py and a</text><text class="g2aS" x="105" y="142" text-anchor="middle">Dockerfile</text><text class="g2aH" x="315" y="100" text-anchor="middle">2 · Cloud Build</text><text class="g2aS" x="315" y="124" text-anchor="middle">builds the</text><text class="g2aS" x="315" y="142" text-anchor="middle">container</text><text class="g2aH" x="525" y="100" text-anchor="middle">3 · Artifact Registry</text><text class="g2aS" x="525" y="124" text-anchor="middle">stores it,</text><text class="g2aS" x="525" y="142" text-anchor="middle">every version</text><text class="g2aH" x="735" y="100" text-anchor="middle">4 · Cloud Run</text><text class="g2aS" x="735" y="124" text-anchor="middle">starts it as a new</text><text class="g2aS" x="735" y="142" text-anchor="middle">revision</text><text class="g2aH" x="735" y="233" text-anchor="middle">A public web address</text><text class="g2aS" x="20" y="214">Build fails: look at job 2. Nothing went live.</text><text class="g2aS" x="20" y="236">Build works but the service will not start: look at job 4.</text></svg><figcaption>🔍 Click to zoom - when a deploy fails, first ask which of the four jobs failed</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>What is a revision?<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p>Every deploy creates a <strong>revision</strong>: a frozen copy of your container and its settings. Revisions are never edited. A change makes a new one, and the old one stays.</p><p>That is what makes a rollback easy. A revision with no visitors shrinks to zero copies, and copies that are not running are not charged.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>What does the container have to do?<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Listen on address <code>0.0.0.0</code>, on the port Cloud Run gives it in the <code>PORT</code> setting, normally 8080. A service that listens on <code>127.0.0.1</code> works on your laptop and fails on Cloud Run.</p><p>Cloud Run also sets <code>K_REVISION</code>. Part Finder returns it in every answer, so you can see which version served each visitor.</p></div></details>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker"><span class="klabel">Part 2 · covers traffic</span><h2>A rollback moves visitors, not code</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">Deploying puts code online. Traffic decides who meets it. Keep those two apart and a bad release becomes a small event.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 284" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two pictures of the same address. While trying a release, 90 percent of visitors go to version 1 and 10 percent to version 2. After a rollback, 100 percent go to version 1 and none to version 2.">
+<defs><filter id="g2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g2bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14261A" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g2bH { font: 800 13px Inter, sans-serif; fill: #14261A; } .g2bS { font: 400 12px Inter, sans-serif; fill: #4B5E51; } .g2bG { font: 700 12px Inter, sans-serif; fill: #0D4F22; }</style>
+<g filter="url(#g2bSk)" stroke="#14261A" stroke-width="2" fill="none" stroke-linecap="round"><rect x="20" y="118" width="100" height="56" rx="10" fill="#FFFFFF"/><rect x="250" y="66" width="150" height="56" rx="10" fill="#E6F4EA"/><rect x="250" y="172" width="150" height="56" rx="10" fill="#FEF7E0"/><rect x="450" y="118" width="100" height="56" rx="10" fill="#FFFFFF"/><rect x="680" y="66" width="150" height="56" rx="10" fill="#E6F4EA"/><rect x="680" y="172" width="150" height="56" rx="10" fill="#FEF7E0"/><path d="M122 140 L244 98" stroke="#137333" stroke-width="7"/><path d="M122 154 L244 198" stroke="#6B4A00" stroke-width="2"/><path d="M552 140 L674 98" stroke="#137333" stroke-width="8"/><path d="M552 154 L674 198" stroke="#6B4A00" stroke-width="2" stroke-dasharray="3 9"/></g><text class="g2bH" x="20" y="36">TRY IT ON A FEW</text><text class="g2bH" x="450" y="36">ROLL BACK</text><text class="g2bH" x="70" y="151" text-anchor="middle">Address</text><text class="g2bH" x="325" y="99" text-anchor="middle">Version 1</text><text class="g2bH" x="325" y="205" text-anchor="middle">Version 2</text><text class="g2bG" x="166" y="100">90%</text><text class="g2bG" x="166" y="204">10%</text><text class="g2bH" x="500" y="151" text-anchor="middle">Address</text><text class="g2bH" x="755" y="99" text-anchor="middle">Version 1</text><text class="g2bH" x="755" y="205" text-anchor="middle">Version 2</text><text class="g2bG" x="596" y="100">100%</text><text class="g2bG" x="596" y="204">0%</text><text class="g2bS" x="20" y="262">The address stays the same. Only the split changes.</text><text class="g2bS" x="450" y="262">Version 1 was never removed, so nothing is rebuilt.</text></svg><figcaption>🔍 Click to zoom - a rollback moves visitors, not code</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>The pin that surprises people<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Normally each new deploy takes all the visitors. That stops once you deploy with <code>--no-traffic</code> or choose a split yourself. From then on, later deploys keep your split and the new version gets nobody.</p><p>The deploy still says it succeeded. You will meet this in step 7.</p></div></details>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker"><span class="klabel">Part 3 · covers release size</span><h2>How small should the first release be?</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">A tiny release hurts fewer people. It also takes longer to show you a problem. Move the sliders and watch both numbers.</p>
+    <div class="bill" id="canary"></div>
+    <div class="callout tip"><p><strong>Try this.</strong> Send 1% of visitors to a version that fails for one in 50. After 200 visitors you have almost certainly seen nothing, and that does not mean it works.</p></div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker"><span class="klabel">Build-along</span><h2>Ship it, break it, take it back</h2><span class="tag demo">★ 22 min · everyone builds</span></div>
+    <p class="lede">Keep one Cloud Shell tab open for the whole lab. Copy one box at a time, and wait for each deploy to finish.</p>
+    <div class="steps"><div class="step"><p><strong>Get back to your safe project.</strong> Open <a href="https://shell.cloud.google.com">Cloud Shell</a> with your personal account. You want <code>6 of 6 ready</code> before you go on.</p><div class="prompt-box good"><span class="label">Come back</span>source ~/pellworth/env.sh
+gcloud config set project "$PROJECT_ID"
+gcloud config set run/region "$REGION"
+bash ~/pellworth/check.sh</div></div><div class="step"><p><strong>Write the service.</strong> The first box is all of Part Finder: one Python file, and a Dockerfile that says how to run it. The second box saves two helpers. One edits the app later, the other pretends to be 200 visitors.</p><div class="prompt-box good"><span class="label">The app</span>mkdir -p ~/pellworth/partfinder &amp;&amp; cd ~/pellworth/partfinder
+cat &gt; main.py &lt;&lt;'END_OF_FILE'
+"""Part Finder: is this part in stock? Python standard library only."""
+import json
+import os
+import traceback
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+STOCK = {"PW-100": 42, "PW-200": 7, "PW-300": 0, "PW-400": 15}
+REVISION = os.environ.get("K_REVISION", "local")  # Cloud Run fills this in
+
+
+def find(part):
+    return {"part": part, "in_stock": STOCK[part] &gt; 0}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        part = self.path.strip("/").upper()
+        try:
+            if not part:
+                status, body = 200, {"service": "Part Finder"}
+            elif part not in STOCK:
+                status, body = 404, {"error": "unknown part"}
+            else:
+                status, body = 200, find(part)
+        except Exception:
+            traceback.print_exc()  # goes to Cloud Logging
+            status, body = 500, {"error": "something broke"}
+        body["served_by"] = REVISION
+        data = json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128  # the default of 5 drops visitors when many arrive at once
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "8080"))
+    Server(("0.0.0.0", port), Handler).serve_forever()
+END_OF_FILE
+cat &gt; Dockerfile &lt;&lt;'END_OF_FILE'
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY main.py .
+CMD ["python", "main.py"]
+END_OF_FILE</div><div class="prompt-box good"><span class="label">Two helpers</span>cat &gt; ~/pellworth/to_v2.py &lt;&lt;'END_OF_FILE'
+from pathlib import Path
+
+app = Path("main.py")
+old = '''    return {"part": part, "in_stock": STOCK[part] &gt; 0}
+'''
+new = '''    days = {"PW-100": 1, "PW-200": 1, "PW-400": 2}
+    return {"part": part, "in_stock": STOCK[part] &gt; 0, "arrives_in_days": days[part]}
+'''
+code = app.read_text()
+assert code.count(old) == 1, "main.py is not version 1"
+app.write_text(code.replace(old, new))
+print("main.py is now version 2")
+END_OF_FILE
+cat &gt; ~/pellworth/traffic.py &lt;&lt;'END_OF_FILE'
+"""Send 200 visitors to Part Finder and count who answered. Prints no addresses."""
+import json
+import sys
+import urllib.error
+import urllib.request
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+
+url = sys.argv[1].rstrip("/")
+parts = ["PW-100", "PW-200", "PW-300", "PW-400"]
+
+
+def visit(i):
+    try:
+        with urllib.request.urlopen(f"{url}/{parts[i % 4]}", timeout=30) as r:
+            return json.load(r)["served_by"], "ok"
+    except urllib.error.HTTPError as e:
+        try:
+            return json.load(e).get("served_by", "Cloud Run"), "failed"
+        except ValueError:
+            return "Cloud Run", "failed"
+    except OSError:
+        return "no answer", "failed"
+
+
+with ThreadPoolExecutor(8) as pool:
+    seen = Counter(pool.map(visit, range(200)))
+for name in sorted({n for n, _ in seen}):
+    print(f"{name:16} {seen[name, 'ok']:4} ok {seen[name, 'failed']:4} failed")
+END_OF_FILE</div></div><div class="step"><p><strong>Ship version 1.</strong> The first time, you are asked to create a place to store containers: answer <code>y</code>. A build usually takes a minute or two. Then ask your live service about a part.</p><div class="prompt-box good"><span class="label">Deploy</span>gcloud run deploy partfinder --source . \
+  --allow-unauthenticated --max-instances=2 --revision-suffix=v1</div><div class="prompt-box good"><span class="label">Ask it something</span>URL=$(gcloud run services describe partfinder --format='value(status.url)')
+curl -s "$URL/PW-100"; echo</div></div><div class="step"><p><strong>Ship version 2 to nobody.</strong> Version 2 also says when the part arrives. <code>--no-traffic</code> puts it online with no visitors, and <code style='white-space:nowrap'>--tag</code> gives it its own address for testing. That address is public too.</p><div class="prompt-box good"><span class="label">Deploy quietly</span>python3 ~/pellworth/to_v2.py
+gcloud run deploy partfinder --source . \
+  --no-traffic --tag=candidate --revision-suffix=v2</div><div class="prompt-box good"><span class="label">Test it on its own address</span>CANDIDATE=$(gcloud run services describe partfinder --format=json | python3 -c '
+import json, sys
+traffic = json.load(sys.stdin)["status"]["traffic"]
+print(next(t["url"] for t in traffic if t.get("tag") == "candidate"))')
+curl -s "$CANDIDATE/PW-100"; echo</div></div><div class="step"><p><strong>Give it 10% of visitors.</strong> The test looked perfect. Now send real variety at it. Expect roughly 20 of the 200 visitors on version 2. Look at its <code>failed</code> column.</p><div class="prompt-box good"><span class="label">Move 10%</span>gcloud run services update-traffic partfinder --to-tags=candidate=10</div><div class="prompt-box good"><span class="label">Send 200 visitors</span>python3 ~/pellworth/traffic.py "$URL"</div></div><div class="step"><p><strong>Take it back.</strong> Do not debug while visitors are failing. Move everyone to version 1 first, then count again. If version 2 still shows up, wait a few seconds and repeat.</p><div class="prompt-box good"><span class="label">Roll back</span>gcloud run services update-traffic partfinder --to-revisions=partfinder-v1=100</div><div class="prompt-box good"><span class="label">Count again</span>python3 ~/pellworth/traffic.py "$URL"</div></div><div class="step"><p><strong>Find it and fix it.</strong> Ask version 2 for <code>PW-300</code>, the part that is out of stock. It has no arrival date, and the code assumed every part has one. The fix returns an empty date. Deploy version 3 and count.</p><div class="prompt-box good"><span class="label">See the failure</span>curl -s "$CANDIDATE/PW-300"; echo</div><div class="prompt-box good"><span class="label">Fix and deploy</span>sed -i 's/days\[part\]/days.get(part)/' main.py
+gcloud run deploy partfinder --source . --revision-suffix=v3</div><div class="prompt-box good"><span class="label">Who gets version 3?</span>python3 ~/pellworth/traffic.py "$URL"</div></div><div class="step"><p><strong>Notice what did not happen.</strong> The deploy succeeded, yet every visitor still gets version 1. Your rollback pinned them there, and new deploys respect the pin. Release it. This also removes the test address, so the broken version is no longer reachable.</p><div class="prompt-box good"><span class="label">Send everyone to the latest</span>gcloud run services update-traffic partfinder --to-latest --remove-tags=candidate</div><div class="prompt-box good"><span class="label">Count one last time</span>python3 ~/pellworth/traffic.py "$URL"</div></div><div class="step"><p><strong>Prove it.</strong> The script only reads, and prints no project IDs or addresses. You want <code>5 of 5 ready</code>.</p><div class="prompt-box good"><span class="label">Check everything</span>cat &gt; ~/pellworth/check2.sh &lt;&lt;'END_OF_FILE'
+#!/usr/bin/env bash
+# Session 2 check. It only reads, and prints no project IDs or addresses.
+set -u
+source "$HOME/pellworth/env.sh"
+export REVISIONS="$(gcloud run revisions list --service=partfinder --project="$PROJECT_ID" --region="$REGION" --format='value(metadata.name)' 2&gt;/dev/null)"
+gcloud run services describe partfinder --project="$PROJECT_ID" --region="$REGION" --format=json 2&gt;/dev/null | python3 -c '
+import json, os, sys, urllib.error, urllib.request
+try:
+    s = json.load(sys.stdin)
+except ValueError:
+    s = {}
+status = s.get("status", {})
+
+def get(path):
+    try:
+        return urllib.request.urlopen(status["url"] + path, timeout=30).status
+    except urllib.error.HTTPError as e:
+        return e.code
+    except (KeyError, OSError):
+        return 0
+
+live = {}
+for t in status.get("traffic", []):
+    if t.get("percent"):
+        live[t.get("revisionName")] = live.get(t.get("revisionName"), 0) + t["percent"]
+notes = s.get("spec", {}).get("template", {}).get("metadata", {}).get("annotations", {})
+have = os.environ["REVISIONS"].split()
+checks = [
+    ("Part Finder is online and public", get("/") == 200, "Run step 3 again"),
+    ("Versions 1, 2 and 3 are all kept", all("partfinder-v%d" % n in have for n in (1, 2, 3)), "One of steps 3, 4 or 7 did not deploy"),
+    ("All visitors go to version 3", live == {"partfinder-v3": 100}, "Run step 8 again"),
+    ("The out-of-stock part answers", get("/PW-300") == 200, "Version 3 needs the fix from step 7"),
+    ("At most 2 copies can run", notes.get("autoscaling.knative.dev/maxScale") in ("1", "2"), "Add --max-instances=2 to your deploy"),
+]
+for name, good, hint in checks:
+    print("PASS  " + name if good else "TODO  " + name + "\n      " + hint)
+done = sum(good for _, good, _ in checks)
+print("\n%d of %d ready" % (done, len(checks)))
+sys.exit(done != len(checks))
+'
+END_OF_FILE
+bash ~/pellworth/check2.sh</div></div></div>
+    <div class="callout tip"><p><strong>If the build says permission denied.</strong> Some new projects do not let the builder do its job. Run the box below, wait two minutes, and deploy again.</p></div>
+    <div class="prompt-box good"><span class="label">Only if the build is denied</span>NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
+gcloud projects add-iam-policy-binding "$PROJECT_ID" --role=roles/run.builder \
+  --member="serviceAccount:$NUMBER-compute@developer.gserviceaccount.com"</div>
+    <div class="callout tip"><p><strong>If Cloud Shell disconnects.</strong> Run the first box again, then <code>cd ~/pellworth/partfinder</code> and the lines that set <code>URL</code> and, after step 4, <code>CANDIDATE</code>. If a deploy says the revision name already exists, that deploy already worked: go to the next box.</p></div>
+    <div class="callout win"><p><strong>What this costs.</strong> A few hundred short visits come to well under one US cent of Cloud Run time at list price. Three small builds and one small container should fit inside the free monthly allowances. The service is public, so leave the limit of 2 copies in place.</p></div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 3</h2><span class="tag exercise">15 min</span></div>
+    <ol>
+      <li><strong>Test better.</strong> Write down the four requests that would have caught the bug before any visitor did. One should be a part that does not exist.</li>
+      <li><strong>See it in the console.</strong> Open Cloud Run, choose <code>partfinder</code>, and find the page that lists your three revisions and their traffic.</li>
+      <li><strong>Look at who can call it.</strong> Open your service address in a private browser window. Ask yourself who should really be able to see Pellworth's stock.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+    <p>Clear all three and session 2 gets stamped in your passport.</p>
+    <div class="quiz-q" data-answer="1"><p class="qtext">1 · Version 2 is failing for some visitors. What do you do first?</p><button class="qopt" type="button">A · Read the code until you find the bug</button><button class="qopt" type="button">B · Move all visitors back to the version that worked</button><button class="qopt" type="button">C · Delete the service and deploy again</button><button class="qopt" type="button">D · Raise the maximum number of copies</button><p class="qwhy">Stop the damage first. The old version is still there, so moving visitors back needs no build. Then debug at your own pace.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">2 · You rolled back, fixed the bug and deployed. The deploy succeeded, but visitors still see the old version. Why?</p><button class="qopt" type="button">A · The build failed silently</button><button class="qopt" type="button">B · Cloud Run needs an hour to update</button><button class="qopt" type="button">C · The browser saved the old page</button><button class="qopt" type="button">D · Traffic is still pinned to the old version</button><p class="qwhy">Once you choose a split, later deploys keep it. Send traffic to the latest version when you are ready.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">3 · Version 2 passed your test on its own address, then failed for visitors. What did the test miss?</p><button class="qopt" type="button">A · A kind of request you did not try</button><button class="qopt" type="button">B · The container was different</button><button class="qopt" type="button">C · The test address runs older code</button><button class="qopt" type="button">D · Cloud Run changes code under load</button><p class="qwhy">It was the same code in the same container. The test asked about a part in stock. Visitors also asked about one that was not.</p></div>
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+    <div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Deploying from a folder, and what gets built</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/deploying-source-code">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Deploy options: no traffic, tags, revision names, maximum copies</span><span class="note"><a href="https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Rollbacks, gradual releases, and why later deploys keep a split</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Moving traffic, and how the rest is shared out</span><span class="note"><a href="https://docs.cloud.google.com/sdk/gcloud/reference/run/services/update-traffic">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">What a container must do: port, address, revision name</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/container-contract">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Public access</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/authenticating/public">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Cloud Run prices and idle copies</span><span class="note"><a href="https://cloud.google.com/run/pricing">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Pellworth Parts</span><span class="note">Constructed example; the parts, stock levels and bug are invented</span></div></div>
+    <p>Helps with the Cloud Run parts of the Associate Cloud Engineer exam: deploying a service, releasing new versions and splitting traffic. Deploying from a repository and triggering services from events are not covered here.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2"><div class="cheat-item"><b>Ship</b><span>gcloud run deploy NAME --source .</span></div><div class="cheat-item"><b>Ship to nobody</b><span>Add --no-traffic --tag=candidate, then test the tagged address.</span></div><div class="cheat-item"><b>Try 10%</b><span>gcloud run services update-traffic NAME --to-tags=candidate=10</span></div><div class="cheat-item"><b>Roll back</b><span>gcloud run services update-traffic NAME --to-revisions=OLD=100</span></div><div class="cheat-item"><b>Release the pin</b><span>gcloud run services update-traffic NAME --to-latest</span></div><div class="cheat-item"><b>When it breaks</b><span>Move visitors first. Debug second.</span></div></div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Part Finder is online and anyone can call it. In session 3 you give the service its own identity, take away the permissions it does not need, and close the door to strangers.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 2 of 6 · learn-google-cloud-engineer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/canary-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

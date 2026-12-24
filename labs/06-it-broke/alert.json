@@ -1,0 +1,11 @@
+{
+  "displayName": "Part Finder logged an error",
+  "combiner": "OR",
+  "conditions": [{
+    "displayName": "An error in the logs",
+    "conditionMatchedLog": {
+      "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"partfinder\" AND severity>=ERROR"
+    }
+  }],
+  "alertStrategy": {"notificationRateLimit": {"period": "300s"}, "autoClose": "1800s"}
+}

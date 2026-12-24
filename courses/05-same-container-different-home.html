@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 5 of 6. Run the same container on Cloud Run and on Kubernetes, compare the work and the cost, then delete the cluster.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Same container, different home - learn google cloud engineer with phoebe">
+<meta property="og:description" content="Session 5 of 6. Run the same container on Cloud Run and on Kubernetes, compare the work and the cost, then delete the cluster.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-google-cloud-engineer-with-phoebe/courses/05-same-container-different-home.html">
+<!-- social:end -->
+<title>Session 5 · Same container, different home - learn google cloud engineer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-google-cloud-engineer-with-phoebe</a> / Session 5 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Google Cloud Engineer: Hands-On · Session 5 of 6</div>
+    <h1>Same container, <span class="accent">different</span> home</h1>
+    <p class="sub">Should this run on Kubernetes? Put the same container in both places, see what each one asks of you and what it costs, then delete the cluster.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Challenging</span>
+      <span class="chip audience">Data and AI people new to running Google Cloud</span>
+      <span class="chip audience">Needs your service from session 4</span>
+      <span class="chip time">45 min + waiting time</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Start</span>
+      <span class="a2" style="flex:4">3-18 · Homes, Kubernetes, cost</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: one container, two homes</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we are</h2></div>
+    <p class="lede">Someone at <strong>Pellworth Parts</strong>, our constructed example, asks a fair question: "Other companies use Kubernetes. Should we?" You could argue about it. Or you could run the same Part Finder in both places for one hour, and answer with what you saw.</p>
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = more depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+    <div class="callout win"><p><strong>★ What you walk out with.</strong> One container running in two homes, a reason to choose one of them, and proof that the cluster is gone.</p></div>
+    <div class="callout tip"><p><strong>Start the slow part now.</strong> A cluster needs several minutes to build. Do <a href="#demo-1">steps 1 and 2</a> first, then read parts 1 to 3 while it works.</p></div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker"><span class="klabel">Part 1 · covers choosing a home</span><h2>Three homes for one container</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">A container is a sealed box: your code and everything it needs. Any of these three homes can run it. What changes is how much of the work is yours.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 298" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Who looks after what. On a virtual machine you look after the container, the restarts and copies, and the machine. On Kubernetes Autopilot you look after the container and describe the copies, and Google looks after the machine. On Cloud Run you look after only the container.">
+<defs><filter id="g5aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g5aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14261A" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g5aH { font: 800 13px Inter, sans-serif; fill: #14261A; } .g5aS { font: 400 12px Inter, sans-serif; fill: #4B5E51; } .g5aG { font: 700 12px Inter, sans-serif; fill: #0D4F22; }</style>
+<g filter="url(#g5aSk)" stroke="#14261A" stroke-width="2" fill="none" stroke-linecap="round"><rect x="20" y="76" width="240" height="46" rx="10" fill="#FEF7E0"/><rect x="20" y="134" width="240" height="46" rx="10" fill="#FEF7E0"/><rect x="20" y="192" width="240" height="46" rx="10" fill="#FEF7E0"/><rect x="300" y="76" width="240" height="46" rx="10" fill="#FEF7E0"/><rect x="300" y="134" width="240" height="46" rx="10" fill="#FEF7E0"/><rect x="300" y="192" width="240" height="46" rx="10" fill="#E6F4EA"/><rect x="580" y="76" width="240" height="46" rx="10" fill="#FEF7E0"/><rect x="580" y="134" width="240" height="46" rx="10" fill="#E6F4EA"/><rect x="580" y="192" width="240" height="46" rx="10" fill="#E6F4EA"/></g><text class="g5aH" x="20" y="30">WHO LOOKS AFTER WHAT</text><text class="g5aH" x="140" y="62" text-anchor="middle">Virtual machine</text><text class="g5aH" x="140" y="96" text-anchor="middle">Your container</text><text class="g5aS" x="140" y="113" text-anchor="middle">you</text><text class="g5aH" x="140" y="154" text-anchor="middle">Restarts and copies</text><text class="g5aS" x="140" y="171" text-anchor="middle">you</text><text class="g5aH" x="140" y="212" text-anchor="middle">The machine</text><text class="g5aS" x="140" y="229" text-anchor="middle">you</text><text class="g5aH" x="420" y="62" text-anchor="middle">Kubernetes (Autopilot)</text><text class="g5aH" x="420" y="96" text-anchor="middle">Your container</text><text class="g5aS" x="420" y="113" text-anchor="middle">you</text><text class="g5aH" x="420" y="154" text-anchor="middle">Restarts and copies</text><text class="g5aS" x="420" y="171" text-anchor="middle">you</text><text class="g5aH" x="420" y="212" text-anchor="middle">The machine</text><text class="g5aS" x="420" y="229" text-anchor="middle">Google</text><text class="g5aH" x="700" y="62" text-anchor="middle">Cloud Run</text><text class="g5aH" x="700" y="96" text-anchor="middle">Your container</text><text class="g5aS" x="700" y="113" text-anchor="middle">you</text><text class="g5aH" x="700" y="154" text-anchor="middle">Restarts and copies</text><text class="g5aS" x="700" y="171" text-anchor="middle">Google</text><text class="g5aH" x="700" y="212" text-anchor="middle">The machine</text><text class="g5aS" x="700" y="229" text-anchor="middle">Google</text><text class="g5aS" x="20" y="278">More control on the left.</text><text class="g5aS" x="820" y="278" text-anchor="end">Less work on the right.</text></svg><figcaption>🔍 Click to zoom - yellow is your job, green is Google's</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>When is each one the right answer?<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>Cloud Run</strong>: a service that answers requests, with traffic that comes and goes. Start here.</p><p><strong>Kubernetes</strong>: many services that depend on each other, a team that already runs it, or software you bought that is only delivered as a Kubernetes package.</p><p><strong>A virtual machine</strong>: old software that expects a whole computer, or a need to control the operating system. You also get to patch it.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>What is Autopilot?<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Google offers two kinds of cluster. In Autopilot, Google picks and manages the machines, and in this setup you pay for what your copies ask for. In Standard, you choose the machines and pay for them, busy or not. This lab uses Autopilot.</p></div></details>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker"><span class="klabel">Part 2 · covers Kubernetes</span><h2>You state a wish, and it keeps checking</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">Kubernetes has a lot of vocabulary and one main idea. You write down how things should be. It compares that with how things are, again and again, and fixes the difference.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="You write a file that says two copies of this container. Kubernetes compares the wish with what is running. When a copy dies and only one is left, Kubernetes starts another.">
+<defs><filter id="g5bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g5bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14261A" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g5bH { font: 800 13px Inter, sans-serif; fill: #14261A; } .g5bS { font: 400 12px Inter, sans-serif; fill: #4B5E51; } .g5bG { font: 700 12px Inter, sans-serif; fill: #0D4F22; }</style>
+<g filter="url(#g5bSk)" stroke="#14261A" stroke-width="2" fill="none" stroke-linecap="round"><rect x="20" y="74" width="200" height="84" rx="10" fill="#FEF7E0"/><rect x="320" y="74" width="210" height="84" rx="10" fill="#E6F4EA"/><rect x="630" y="74" width="200" height="84" rx="10" fill="#FFFFFF"/><path d="M222 116 L314 116" marker-end="url(#g5bAr)"/><path d="M532 98 L624 98" marker-end="url(#g5bAr)"/><path d="M628 136 L536 136" marker-end="url(#g5bAr)"/></g><text class="g5bH" x="20" y="36">YOU STATE A WISH. KUBERNETES KEEPS CHECKING IT.</text><text class="g5bH" x="120" y="102" text-anchor="middle">Your file</text><text class="g5bS" x="120" y="124" text-anchor="middle">2 copies of</text><text class="g5bS" x="120" y="142" text-anchor="middle">this container</text><text class="g5bH" x="425" y="102" text-anchor="middle">Kubernetes</text><text class="g5bS" x="425" y="124" text-anchor="middle">compares the wish</text><text class="g5bS" x="425" y="142" text-anchor="middle">with what is running</text><text class="g5bH" x="730" y="102" text-anchor="middle">Your copies</text><text class="g5bS" x="730" y="124" text-anchor="middle">called pods</text><text class="g5bS" x="730" y="142" text-anchor="middle">one just died</text><text class="g5bG" x="268" y="106" text-anchor="middle">apply</text><text class="g5bG" x="578" y="88" text-anchor="middle">start one</text><text class="g5bG" x="578" y="156" text-anchor="middle">only 1 left</text><text class="g5bS" x="20" y="198">You never say "start a copy". You say how many there should be, and the difference gets fixed.</text></svg><figcaption>🔍 Click to zoom - you will delete a copy in the lab and watch this happen</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>Four words you will meet<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>Cluster</strong>: the whole Kubernetes system. <strong>Pod</strong>: one running copy of your container. <strong>Deployment</strong>: your wish, such as two copies of this container. <strong>kubectl</strong>: the command that hands over wishes and asks what is running.</p></div></details>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker"><span class="klabel">Part 3 · covers cost</span><h2>Pay per visit, or pay to be ready</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">Cloud Run charges while it answers. Kubernetes charges for the copies you keep, busy or idle. So the cheaper home depends on your traffic.</p>
+    <div class="bill" id="homes"></div>
+    <div class="callout tip"><p><strong>Find the crossing point.</strong> Leave everything else alone and move the visits. Then ask how many services you know that get that much traffic. Your team's time is not on this chart, and it often costs more than either line.</p></div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker"><span class="klabel">Build-along</span><h2>One container, two homes</h2><span class="tag demo">★ 22 min + waiting time · everyone builds</span></div>
+    <p class="lede">Keep one Cloud Shell tab open, and copy one box at a time. Leave time to finish step 7 in the same sitting.</p>
+    <div class="callout win"><p><strong>What this costs.</strong> A cluster costs 10 US cents an hour. Google gives each billing account a monthly credit that covers one like this, so your first should be free. The two copies cost about 3 cents an hour together, at default prices. For one sitting that is a few cents. Forgotten for a month it is about $20, or about $90 if the credit is already used. Your spend cap will not stop it.</p></div>
+    <div class="steps"><div class="step"><p><strong>Get back to your service.</strong> Open <a href="https://shell.cloud.google.com">Cloud Shell</a> with your personal account. You want <code>3 of 3 ready</code>: Part Finder on version 4, and no database.</p><div class="prompt-box good"><span class="label">Come back</span>source ~/pellworth/env.sh
+gcloud config set project "$PROJECT_ID"
+gcloud config set run/region "$REGION"
+python3 ~/pellworth/check4.py gone</div></div><div class="step"><p><strong>Start the cluster. The meter starts too.</strong> The first box gives the cluster's machines an identity with two small jobs: report on themselves, and download your container. The second box asks for a cluster where Google manages the machines. It is slow, so go and read parts 1 to 3.</p><div class="prompt-box good"><span class="label">An identity for the machines</span>gcloud services enable container.googleapis.com
+gcloud iam service-accounts create pellworth-nodes --display-name="Cluster machines"
+NODES=pellworth-nodes@$PROJECT_ID.iam.gserviceaccount.com
+for i in $(seq 12); do
+  gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$NODES" \
+    --role=roles/container.defaultNodeServiceAccount --condition=None --format=none &amp;&amp; break
+  echo "not yet"; sleep 10
+done
+gcloud artifacts repositories add-iam-policy-binding cloud-run-source-deploy --location="$REGION" \
+  --member="serviceAccount:$NODES" --role=roles/artifactregistry.reader --format=none</div><div class="prompt-box good"><span class="label">Create the cluster</span>gcloud container clusters create-auto pellworth-gke --location="$REGION" \
+  --network=pellworth-net --create-subnetwork=name=pellworth-gke,range=10.30.0.0/20 \
+  --service-account="pellworth-nodes@$PROJECT_ID.iam.gserviceaccount.com" --async</div></div><div class="step"><p><strong>Point at the same container.</strong> No new build. This finds the exact container behind version 4 and writes a file that asks Kubernetes for two copies of it. Read the file: <code>replicas</code>, <code>image</code> and <code>requests</code> are the lines that matter. You should see <code>Found it</code>.</p><div class="prompt-box good"><span class="label">Find it and write the file</span>IMAGE=$(gcloud run revisions describe partfinder-v4 --format='value(status.imageDigest)')
+case "$IMAGE" in *docker.pkg.dev*@sha256:*) echo "Found it";; *) echo "Not found. Run step 1 again, then this box";; esac
+cat &gt; ~/pellworth/partfinder.yaml &lt;&lt;END_OF_FILE
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: partfinder
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: partfinder
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: partfinder}
+  template:
+    metadata:
+      labels: {app: partfinder}
+    spec:
+      serviceAccountName: partfinder
+      containers:
+        - name: partfinder
+          image: "$IMAGE"
+          env:
+            - {name: BUCKET, value: "$BUCKET"}
+            - {name: K_REVISION, value: "kubernetes"}
+          ports:
+            - containerPort: 8080
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+          readinessProbe:
+            httpGet: {path: /, port: 8080}
+END_OF_FILE
+cat &gt; ~/pellworth/askgke.sh &lt;&lt;'END_OF_FILE'
+#!/usr/bin/env bash
+# Ask the Kubernetes copy through a private tunnel: askgke.sh PART
+kubectl port-forward deployment/partfinder 8081:8080 &gt;/dev/null 2&gt;&amp;1 &amp;
+TUNNEL=$!
+trap 'kill $TUNNEL 2&gt;/dev/null' EXIT
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  curl -s -m 20 "http://localhost:8081/$1" &amp;&amp; break
+  sleep 1
+done
+echo
+END_OF_FILE</div></div><div class="step"><p><strong>Hand over the file.</strong> When the cluster says <code>RUNNING</code>, connect to it and apply the file. The first start can take several minutes, because Google has to add a machine for you.</p><div class="prompt-box good"><span class="label">Wait for the cluster</span>for i in $(seq 60); do
+  S=$(gcloud container clusters describe pellworth-gke --location="$REGION" --format='value(status)'); echo "$S"
+  [ "$S" = RUNNING ] &amp;&amp; break; sleep 20
+done</div><div class="prompt-box good"><span class="label">Apply</span>gcloud container clusters get-credentials pellworth-gke --location="$REGION"
+kubectl apply -f ~/pellworth/partfinder.yaml
+kubectl rollout status deployment/partfinder --timeout=15m</div></div><div class="step"><p><strong>Same container, no permission.</strong> The first box should answer <code>cannot read the stock file (403)</code>. You have seen this before. The container moved, and its identity did not move with it. Here it runs as a Kubernetes identity that nobody has met. Grant that identity the same single permission.</p><div class="prompt-box good"><span class="label">Ask it</span>bash ~/pellworth/askgke.sh PW-100</div><div class="prompt-box good"><span class="label">One role, one bucket, again</span>NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
+POD="principal://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/$PROJECT_ID.svc.id.goog/subject/ns/default/sa/partfinder"
+gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" \
+  --member="$POD" --role=roles/storage.objectViewer --format=none
+for i in $(seq 40); do
+  A=$(bash ~/pellworth/askgke.sh PW-100); echo "$A"
+  case "$A" in *in_stock*) break;; esac; sleep 10
+done</div></div><div class="step"><p><strong>Kill a copy, then check everything.</strong> Delete one pod and list them again. A new one is already there, with a new name and a young <code>AGE</code>. Nobody told Kubernetes to start it. Then run the check. You want <code>6 of 6 ready</code>. Copy this result before you go on.</p><div class="prompt-box good"><span class="label">Kill one</span>kubectl get pods
+kubectl delete "$(kubectl get pods -l app=partfinder -o name | head -1)"
+kubectl get pods
+kubectl rollout status deployment/partfinder --timeout=10m</div><div class="prompt-box good"><span class="label">Check both homes</span>cat &gt; ~/pellworth/check5.py &lt;&lt;'END_OF_FILE'
+"""Session 5 check. It only reads, and prints no project IDs or addresses.
+Run it as it is while the cluster exists, and with the word "gone" after you delete it."""
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+
+project, region, bucket = (os.environ[k] for k in ("PROJECT_ID", "REGION", "BUCKET"))
+app_sa = os.environ["APP_SA"]
+pod_member = f"/{project}.svc.id.goog/subject/ns/default/sa/partfinder"
+
+
+def run(*args):
+    """The command's output, or None if it failed. A failure must never count as a pass."""
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=90)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def parse(text):
+    try:
+        return json.loads(text) if text else None
+    except ValueError:
+        return None
+
+
+def gcloud(*args):
+    return run("gcloud", *args, f"--project={project}")
+
+
+url = gcloud("run", "services", "describe", "partfinder", f"--region={region}", "--format=value(status.url)")
+token = gcloud("auth", "print-identity-token", f"--impersonate-service-account={app_sa}", f"--audiences={url}", "--include-email") if url else None
+cloud_run = {}
+if token:
+    try:
+        ask = urllib.request.Request(f"{url}/PW-100", headers={"Authorization": f"Bearer {token}"})
+        with urllib.request.urlopen(ask, timeout=60) as r:
+            cloud_run = json.load(r)
+    except (OSError, ValueError):
+        pass
+clusters = parse(gcloud("container", "clusters", "list", "--format=json"))
+policy = parse(gcloud("storage", "buckets", "get-iam-policy", f"gs://{bucket}", "--format=json"))
+pod_roles = None if policy is None else [b["role"] for b in policy.get("bindings", []) for m in b["members"] if m.endswith(pod_member)]
+run_works = cloud_run.get("in_stock") is True and cloud_run.get("served_by") == "partfinder-v4"
+
+if sys.argv[1:] == ["gone"]:
+    checks = [
+        ("No cluster is left", clusters == [], "Run the delete box in step 7 again"),
+        ("The pods' permission is gone too", pod_roles == [], "Run the last box in step 7 again"),
+        ("The Cloud Run copy still works", run_works, "Go back to session 4, step 9, first box"),
+    ]
+else:
+    mine = [c for c in clusters or [] if c.get("name") == "pellworth-gke"]
+    deploy = parse(run("kubectl", "get", "deployment", "partfinder", "-o", "json")) or {}
+    pod = deploy.get("spec", {}).get("template", {}).get("spec", {})
+    image = (pod.get("containers") or [{}])[0].get("image", "")
+    v4 = parse(gcloud("run", "revisions", "describe", "partfinder-v4", f"--region={region}", "--format=json"))
+    v4_text = json.dumps(v4 or {})
+    pods_say = parse(run("bash", os.path.expanduser("~/pellworth/askgke.sh"), "PW-100")) or {}
+    checks = [
+        ("Your cluster is running, and Google manages its machines",
+         bool(mine) and mine[0].get("status") == "RUNNING" and mine[0].get("autopilot", {}).get("enabled") is True, "Run step 2 again"),
+        ("Two copies are ready", deploy.get("status", {}).get("readyReplicas") == 2, "Wait a minute, then run this again"),
+        ("Both homes run the same container", "@sha256:" in image and image.split("@")[1] in v4_text, "Run step 3 again"),
+        ("The pods may only read the stock bucket", pod_roles == ["roles/storage.objectViewer"], "Run the second box in step 5 again"),
+        ("The Kubernetes copy answers", pods_say.get("in_stock") is True and pods_say.get("served_by") == "kubernetes", "Run step 5 again, then wait two minutes"),
+        ("The Cloud Run copy still answers", run_works, "Go back to session 4, step 9, first box"),
+    ]
+for name, good, hint in checks:
+    print(f"PASS  {name}" if good else f"TODO  {name}\n      {hint}")
+done = sum(bool(good) for _, good, _ in checks)
+print(f"\n{done} of {len(checks)} ready")
+sys.exit(done != len(checks))
+END_OF_FILE
+python3 ~/pellworth/check5.py</div></div><div class="step"><p><strong>Delete the cluster. Do not skip this.</strong> Answer <code>y</code> when asked. It can take several minutes. Then take back the pods' permission, and prove both are gone. You want <code>3 of 3 ready</code>.</p><div class="prompt-box good"><span class="label">Delete the cluster</span>gcloud container clusters delete pellworth-gke --location="$REGION"</div><div class="prompt-box good"><span class="label">Take back the permission, and prove it</span>NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
+POD="principal://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/$PROJECT_ID.svc.id.goog/subject/ns/default/sa/partfinder"
+gcloud storage buckets remove-iam-policy-binding "gs://$BUCKET" \
+  --member="$POD" --role=roles/storage.objectViewer --format=none
+python3 ~/pellworth/check5.py gone</div></div></div>
+    <div class="callout tip"><p><strong>If Cloud Shell disconnects.</strong> Run the first box again. From step 4 on, also run the <code>get-credentials</code> line. If a command says something already exists, that step already worked: go to the next box.</p></div>
+    <div class="callout tip"><p><strong>If the copies do not start.</strong> Run <code>kubectl get pods</code>. <code>Pending</code> means Google is still adding a machine, so wait. <code>ImagePullBackOff</code> means the machines cannot download your container: run the last command of the box "An identity for the machines" again, then wait two minutes.</p></div>
+    <div class="callout tip"><p><strong>If you must stop halfway.</strong> Run step 7 anyway.</p></div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 6</h2><span class="tag exercise">15 min</span></div>
+    <ol>
+      <li><strong>Answer Pellworth.</strong> Write three sentences: which home you recommend, why, and what would change your mind.</li>
+      <li><strong>Count the steps.</strong> Compare this lab with session 2. How many commands did each home need before the first answer?</li>
+      <li><strong>Check the bill.</strong> Tomorrow, open Billing reports and look for Kubernetes Engine. Is there a credit beside the charge?</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+    <p>Clear all three and session 5 gets stamped in your passport.</p>
+    <div class="quiz-q" data-answer="1"><p class="qtext">1 · The container works on Cloud Run and gets a 403 on Kubernetes. What changed?</p><button class="qopt" type="button">A · The code</button><button class="qopt" type="button">B · The identity it runs as</button><button class="qopt" type="button">C · The stock file</button><button class="qopt" type="button">D · The container</button><p class="qwhy">It is the same container, byte for byte. Permissions belong to an identity, and the new home gave it a different one.</p></div><div class="quiz-q" data-answer="2"><p class="qtext">2 · You asked for two copies and one dies at night. What happens on Kubernetes?</p><button class="qopt" type="button">A · You get an email and restart it</button><button class="qopt" type="button">B · Visitors get errors until morning</button><button class="qopt" type="button">C · Kubernetes sees one copy where there should be two, and starts another</button><button class="qopt" type="button">D · The cluster is deleted</button><p class="qwhy">You stated how many there should be. Kubernetes keeps comparing that with what is running, and fixes the difference.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">3 · An internal tool gets 300 visits a day, all in office hours. Which home do you try first?</p><button class="qopt" type="button">A · Cloud Run</button><button class="qopt" type="button">B · Kubernetes with two copies</button><button class="qopt" type="button">C · A virtual machine</button><button class="qopt" type="button">D · Two clusters, to be safe</button><p class="qwhy">At that size Cloud Run fits inside the free monthly allowance and costs nothing between visits. Copies kept running on Kubernetes are paid for all night.</p></div>
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+    <div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Creating a cluster where Google manages the machines</span><span class="note"><a href="https://docs.cloud.google.com/kubernetes-engine/docs/how-to/creating-an-autopilot-cluster">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Giving pods an identity, with no keys</span><span class="note"><a href="https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">What a pod asks for, and the limits</span><span class="note"><a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-resource-requests">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Cloud Run and Kubernetes files compared</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/migrate/from-kubernetes">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">What deleting a cluster removes, and what it leaves</span><span class="note"><a href="https://docs.cloud.google.com/kubernetes-engine/docs/how-to/deleting-a-cluster">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Kubernetes prices and the free cluster credit</span><span class="note"><a href="https://cloud.google.com/kubernetes-engine/pricing">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Cloud Run prices and the free allowance</span><span class="note"><a href="https://cloud.google.com/run/pricing">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Pellworth Parts</span><span class="note">Constructed example; the visit numbers are invented</span></div></div>
+    <p>Helps with the compute parts of the Associate Cloud Engineer exam: choosing between Cloud Run, Kubernetes and virtual machines, and deploying to a cluster. Creating virtual machines, Standard clusters and node pools are not covered here.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 5 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2"><div class="cheat-item"><b>Start with</b><span>Cloud Run, unless you can name what it cannot do for you.</span></div><div class="cheat-item"><b>Create</b><span>gcloud container clusters create-auto NAME</span></div><div class="cheat-item"><b>Hand over a wish</b><span>kubectl apply -f FILE</span></div><div class="cheat-item"><b>See what runs</b><span>kubectl get pods</span></div><div class="cheat-item"><b>New home, new identity</b><span>Grant the permission again, to the new identity.</span></div><div class="cheat-item"><b>End the bill</b><span>gcloud container clusters delete NAME</span></div></div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>You have built it, protected it and moved it. In the last session something is wrong with Part Finder and nobody tells you what. You find it from the logs, fix it, and then take the whole project down.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 5 of 6 · learn-google-cloud-engineer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/homes-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

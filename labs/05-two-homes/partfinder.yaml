@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: partfinder
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: partfinder
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: partfinder}
+  template:
+    metadata:
+      labels: {app: partfinder}
+    spec:
+      serviceAccountName: partfinder
+      containers:
+        - name: partfinder
+          image: "$IMAGE"
+          env:
+            - {name: BUCKET, value: "$BUCKET"}
+            - {name: K_REVISION, value: "kubernetes"}
+          ports:
+            - containerPort: 8080
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+          readinessProbe:
+            httpGet: {path: /, port: 8080}

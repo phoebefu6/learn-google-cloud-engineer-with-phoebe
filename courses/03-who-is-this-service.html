@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 3 of 6. Give a Cloud Run service its own identity, grant it one permission in one place, and let in only the callers you choose.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Who is this service? - learn google cloud engineer with phoebe">
+<meta property="og:description" content="Session 3 of 6. Give a Cloud Run service its own identity, grant it one permission in one place, and let in only the callers you choose.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-google-cloud-engineer-with-phoebe/courses/03-who-is-this-service.html">
+<!-- social:end -->
+<title>Session 3 · Who is this service? - learn google cloud engineer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-google-cloud-engineer-with-phoebe</a> / Session 3 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Google Cloud Engineer: Hands-On · Session 3 of 6</div>
+    <h1>Who <span class="accent">is</span> this service?</h1>
+    <p class="sub">Your service runs as somebody. Give it an identity of its own, let it reach one file and nothing else, and close the door to strangers. No key files.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Practitioner</span>
+      <span class="chip audience">Data and AI people new to running Google Cloud</span>
+      <span class="chip audience">Needs your service from session 2</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Start</span>
+      <span class="a2" style="flex:4">3-18 · Identity, keys, permission</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: own identity, closed door</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we are</h2></div>
+    <p class="lede">Part Finder works, and it has two problems. Anyone on the internet can call it. And if someone took it over, they might control far more than a stock list. <strong>Pellworth Parts</strong>, our constructed example, would not accept either. Today you fix both.</p>
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = more depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+    <div class="callout win"><p><strong>★ What you walk out with.</strong> A private service that can read exactly one bucket, one app allowed to call it, no key files, and a script that says <code>6 of 6 ready</code>.</p></div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker"><span class="klabel">Part 1 · covers identity</span><h2>One service, two separate questions</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">A running service has an identity, much like a person with a staff badge. Google calls it a <strong>service account</strong>. It appears on both sides of the picture: callers have one, and so does the service.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A caller reaches Part Finder, and Part Finder reaches a stock file. Who may call it is decided by the Invoker role granted on the service. What it may reach is decided by the Viewer role granted on the bucket.">
+<defs><filter id="g3aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g3aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14261A" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g3aH { font: 800 13px Inter, sans-serif; fill: #14261A; } .g3aS { font: 400 12px Inter, sans-serif; fill: #4B5E51; } .g3aG { font: 700 12px Inter, sans-serif; fill: #0D4F22; }</style>
+<g filter="url(#g3aSk)" stroke="#14261A" stroke-width="2" fill="none" stroke-linecap="round"><rect x="20" y="96" width="170" height="80" rx="10" fill="#FFFFFF"/><rect x="340" y="96" width="170" height="80" rx="10" fill="#E6F4EA"/><rect x="660" y="96" width="170" height="80" rx="10" fill="#FEF7E0"/><path d="M192 136 L334 136" marker-end="url(#g3aAr)"/><path d="M512 136 L654 136" marker-end="url(#g3aAr)"/></g><text class="g3aH" x="20" y="36">ONE SERVICE, TWO SEPARATE QUESTIONS</text><text class="g3aH" x="105" y="130" text-anchor="middle">The caller</text><text class="g3aS" x="105" y="152" text-anchor="middle">a person or an app</text><text class="g3aH" x="425" y="130" text-anchor="middle">Part Finder</text><text class="g3aS" x="425" y="152" text-anchor="middle">runs as its own identity</text><text class="g3aH" x="745" y="130" text-anchor="middle">Stock file</text><text class="g3aS" x="745" y="152" text-anchor="middle">in a private bucket</text><text class="g3aG" x="263" y="118" text-anchor="middle">Who may call it?</text><text class="g3aG" x="583" y="118" text-anchor="middle">What may it reach?</text><text class="g3aS" x="263" y="206" text-anchor="middle">Invoker role,</text><text class="g3aS" x="263" y="224" text-anchor="middle">granted on the service</text><text class="g3aS" x="583" y="206" text-anchor="middle">Viewer role,</text><text class="g3aS" x="583" y="224" text-anchor="middle">granted on the bucket</text></svg><figcaption>🔍 Click to zoom - answering one question never answers the other</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>The identity you did not choose<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p>If you do not name an identity, Cloud Run uses a default one. Google warns that it may have been given the <strong>Editor</strong> role on your whole project. Newer company accounts block that automatic grant. Do not assume yours does: look.</p><p>Leave the default identity itself alone in this lab. Your builds still use it.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>Where do roles live?<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>A role is granted to someone, <strong>on something</strong>: a project, a bucket, a service. A role on the project reaches everything inside it. The full rules, and how grants add up, are in <a href="https://phoebefu6.github.io/learn-gcp-with-phoebe/">Learn GCP with Phoebe</a>.</p></div></details>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker"><span class="klabel">Part 2 · covers key files</span><h2>The safest key was never made</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">You can download a key file for a service account. Many tutorials begin there. You will not need one today, and rarely will on Google Cloud.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 314" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two ways to prove who a service is. A key file is copied to a laptop, a code repository and a chat message, and works until deleted. A service with an attached identity asks Google for a short-lived token each time, so there is nothing to copy.">
+<defs><filter id="g3bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g3bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14261A" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g3bH { font: 800 13px Inter, sans-serif; fill: #14261A; } .g3bS { font: 400 12px Inter, sans-serif; fill: #4B5E51; } .g3bG { font: 700 12px Inter, sans-serif; fill: #0D4F22; }</style>
+<g filter="url(#g3bSk)" stroke="#14261A" stroke-width="2" fill="none" stroke-linecap="round"><rect x="20" y="60" width="130" height="56" rx="10" fill="#FEF7E0"/><rect x="250" y="60" width="140" height="50" rx="10" fill="#FFFFFF"/><rect x="250" y="136" width="140" height="50" rx="10" fill="#FFFFFF"/><rect x="250" y="212" width="140" height="50" rx="10" fill="#FFFFFF"/><path d="M152 88 L244 86" marker-end="url(#g3bAr)"/><path d="M152 96 L244 156" marker-end="url(#g3bAr)"/><path d="M146 116 L244 230" marker-end="url(#g3bAr)"/><rect x="480" y="136" width="130" height="56" rx="10" fill="#E6F4EA"/><rect x="700" y="136" width="130" height="56" rx="10" fill="#FFFFFF"/><path d="M612 152 L694 152" marker-end="url(#g3bAr)"/><path d="M698 176 L616 176" marker-end="url(#g3bAr)"/></g><text class="g3bH" x="20" y="36">A KEY FILE GETS COPIED</text><text class="g3bH" x="480" y="36">AN IDENTITY ASKS EACH TIME</text><text class="g3bH" x="85" y="93" text-anchor="middle">Key file</text><text class="g3bS" x="320" y="90" text-anchor="middle">a laptop</text><text class="g3bS" x="320" y="166" text-anchor="middle">a code repository</text><text class="g3bS" x="320" y="242" text-anchor="middle">a chat message</text><text class="g3bH" x="545" y="169" text-anchor="middle">Part Finder</text><text class="g3bH" x="765" y="169" text-anchor="middle">Google</text><text class="g3bG" x="655" y="138" text-anchor="middle">who am I?</text><text class="g3bG" x="655" y="202" text-anchor="middle">short token</text><text class="g3bS" x="20" y="292">Works from anywhere until someone deletes it.</text><text class="g3bS" x="480" y="292">Nothing to copy, and each token soon expires.</text></svg><figcaption>🔍 Click to zoom - the safest key is the one that was never made</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>Impersonation: borrow it, do not copy it<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Sometimes a person needs to act as a service, for a test. With <strong>impersonation</strong> you stay signed in as yourself, and Google gives you a short-lived token for the other identity.</p><p>You need a role for that, granted on the service account. Take the role away and new tokens stop. There is no file to hunt down.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>What if a key already leaked?<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Delete the key in Google Cloud first, then clean up the file. By default these keys never expire, so removing the file from a code repository does not help: someone may already have a copy.</p></div></details>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker"><span class="klabel">Part 3 · covers least permission</span><h2>What could a thief do?</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">Suppose a bug lets someone run commands as Part Finder. They can do whatever its identity can do. Choose an identity and see.</p>
+    <div class="bill" id="reach"></div>
+    <div class="callout tip"><p><strong>Compare the second and third choices.</strong> The role is the same. Only the place it was granted changed, and the staff files are safe.</p></div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker"><span class="klabel">Build-along</span><h2>Give it a badge, then lock the door</h2><span class="tag demo">★ 22 min · everyone builds</span></div>
+    <p class="lede">Keep one Cloud Shell tab open for the whole lab, and copy one box at a time. Two boxes wait for Google to catch up. That is normal.</p>
+    <div class="steps"><div class="step"><p><strong>Get back to your service.</strong> Open <a href="https://shell.cloud.google.com">Cloud Shell</a> with your personal account. You want <code>5 of 5 ready</code> from session 2.</p><div class="prompt-box good"><span class="label">Come back</span>source ~/pellworth/env.sh
+gcloud config set project "$PROJECT_ID"
+gcloud config set run/region "$REGION"
+cd ~/pellworth/partfinder
+URL=$(gcloud run services describe partfinder --format='value(status.url)')
+bash ~/pellworth/check2.sh</div></div><div class="step"><p><strong>Ask who it is today.</strong> You never chose an identity, so Google used a default one, shared by everything that does not choose. The second box lists what that identity may do. On a personal project you will probably see <code>roles/editor</code>: permission to change almost everything.</p><div class="prompt-box good"><span class="label">Who are you?</span>gcloud run services describe partfinder --format='value(spec.template.spec.serviceAccountName)'</div><div class="prompt-box good"><span class="label">What may you do?</span>NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
+gcloud projects get-iam-policy "$PROJECT_ID" --flatten='bindings[].members' \
+  --filter="bindings.members:$NUMBER-compute@developer.gserviceaccount.com" \
+  --format='value(bindings.role)' </div></div><div class="step"><p><strong>Create two identities.</strong> One is for Part Finder. The other stands in for the app that technicians use. Neither gets a role yet, and neither gets a key. The second box lets <em>you</em> act as them for testing. Being the project owner is not enough for that. If it says an account does not exist, wait a minute and run that box again.</p><div class="prompt-box good"><span class="label">Two identities</span>cat &gt;&gt; ~/pellworth/env.sh &lt;&lt;'EOF'
+export BUCKET=$PROJECT_ID-stock
+export RUN_SA=partfinder-run@$PROJECT_ID.iam.gserviceaccount.com
+export APP_SA=partfinder-app@$PROJECT_ID.iam.gserviceaccount.com
+EOF
+source ~/pellworth/env.sh
+gcloud services enable iam.googleapis.com iamcredentials.googleapis.com storage.googleapis.com
+gcloud iam service-accounts create partfinder-run --display-name="Part Finder service"
+gcloud iam service-accounts create partfinder-app --display-name="Technician app"</div><div class="prompt-box good"><span class="label">Let me test as them</span>ME=$(gcloud config get-value account 2&gt;/dev/null)
+for SA in "$RUN_SA" "$APP_SA"; do
+  gcloud iam service-accounts add-iam-policy-binding "$SA" \
+    --member="user:$ME" --role=roles/iam.serviceAccountTokenCreator --format=none
+done</div></div><div class="step"><p><strong>Move the stock into a private file.</strong> Until now the stock levels sat inside the code. The first box puts them in a storage bucket that can never be made public by accident. The second box is version 4 of the app. Find <code>load_stock</code>: it asks Google for a token, then reads the file. There is no password anywhere.</p><div class="prompt-box good"><span class="label">A private bucket</span>cat &gt; ~/pellworth/stock.json &lt;&lt;'END_OF_FILE'
+{
+  "PW-100": {"quantity": 42, "arrives_in_days": 1},
+  "PW-200": {"quantity": 7, "arrives_in_days": 1},
+  "PW-300": {"quantity": 0},
+  "PW-400": {"quantity": 15, "arrives_in_days": 2}
+}
+END_OF_FILE
+gcloud storage buckets create "gs://$BUCKET" --location="$REGION" \
+  --uniform-bucket-level-access --public-access-prevention
+gcloud storage cp ~/pellworth/stock.json "gs://$BUCKET/stock.json"</div><div class="prompt-box good"><span class="label">Version 4 of the app</span>cat &gt; main.py &lt;&lt;'END_OF_FILE'
+"""Part Finder: is this part in stock? Reads a private file as its own identity, with no key."""
+import json
+import os
+import traceback
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+REVISION = os.environ.get("K_REVISION", "local")  # Cloud Run fills this in
+TOKEN_URL = "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"
+STOCK_URL = f"https://storage.googleapis.com/storage/v1/b/{os.environ.get('BUCKET', '')}/o/stock.json?alt=media"
+
+
+def fetch(url, headers):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=10) as r:
+        return json.load(r)
+
+
+def load_stock():
+    # Google hands the service a short-lived token for whichever identity it runs as.
+    token = fetch(TOKEN_URL, {"Metadata-Flavor": "Google"})["access_token"]
+    return fetch(STOCK_URL, {"Authorization": f"Bearer {token}"})
+
+
+def answer(part):
+    if not part:
+        return 200, {"service": "Part Finder"}
+    try:
+        stock = load_stock()
+    except urllib.error.HTTPError as e:
+        print(f"stock file refused: {e.code}")  # goes to Cloud Logging
+        return 500, {"error": f"cannot read the stock file ({e.code})"}
+    if part not in stock:
+        return 404, {"error": "unknown part"}
+    item = stock[part]
+    return 200, {"part": part, "in_stock": item["quantity"] &gt; 0, "arrives_in_days": item.get("arrives_in_days")}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        try:
+            status, body = answer(self.path.strip("/").upper())
+        except Exception:
+            traceback.print_exc()
+            status, body = 500, {"error": "something broke"}
+        body["served_by"] = REVISION
+        data = json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128  # the default of 5 drops visitors when many arrive at once
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "8080"))
+    Server(("0.0.0.0", port), Handler).serve_forever()
+END_OF_FILE</div></div><div class="step"><p><strong>Deploy it as the new identity, to nobody.</strong> The same quiet release as session 2. Then test it. You should get <code>cannot read the stock file (403)</code>. That is the right answer: the identity is real and has no permission. Your visitors still see version 3.</p><div class="prompt-box good"><span class="label">Deploy quietly</span>gcloud run deploy partfinder --source . \
+  --service-account="$RUN_SA" --update-env-vars="BUCKET=$BUCKET" \
+  --no-traffic --tag=candidate --revision-suffix=v4</div><div class="prompt-box good"><span class="label">Test it</span>CANDIDATE=$(gcloud run services describe partfinder --format=json | python3 -c '
+import json, sys
+traffic = json.load(sys.stdin)["status"]["traffic"]
+print(next(t["url"] for t in traffic if t.get("tag") == "candidate"))')
+curl -s "$CANDIDATE/PW-100"; echo</div></div><div class="step"><p><strong>Grant one permission, in one place.</strong> Read files, in this bucket only. Permission changes usually take about two minutes, so the second box keeps asking until it works. Then send everyone to version 4.</p><div class="prompt-box good"><span class="label">One role, one bucket</span>gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" \
+  --member="serviceAccount:$RUN_SA" --role=roles/storage.objectViewer --format=none</div><div class="prompt-box good"><span class="label">Wait for it</span>for i in $(seq 40); do
+  curl -sf "$CANDIDATE/PW-100" &amp;&amp; echo &amp;&amp; break
+  echo "not yet"; sleep 10
+done</div><div class="prompt-box good"><span class="label">Release</span>gcloud run services update-traffic partfinder --to-latest --remove-tags=candidate</div></div><div class="step"><p><strong>Become the service, and try to misbehave.</strong> This borrows Part Finder's identity for two requests: read the file, then replace it. You want <code>200</code> for the first and <code>403</code> for the second. A <code>401</code> means your own permission to test has not arrived yet, so wait a minute and repeat.</p><div class="prompt-box good"><span class="label">Read, then change</span>TOKEN=$(gcloud auth print-access-token --impersonate-service-account="$RUN_SA" 2&gt;/dev/null)
+echo "Read:   $(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" \
+  "https://storage.googleapis.com/storage/v1/b/$BUCKET/o/stock.json?alt=media")"
+echo "Change: $(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" -d '{}' \
+  "https://storage.googleapis.com/upload/storage/v1/b/$BUCKET/o?uploadType=media&amp;name=stock.json")"</div></div><div class="step"><p><strong>Close the front door.</strong> Anyone on the internet can still call Part Finder. Remove that, and let in only the technician app. The second box waits until strangers get <code>403</code>, then until the app gets an answer.</p><div class="prompt-box good"><span class="label">Out with everyone, in with one</span>gcloud run services remove-iam-policy-binding partfinder \
+  --member=allUsers --role=roles/run.invoker --format=none
+gcloud run services add-iam-policy-binding partfinder \
+  --member="serviceAccount:$APP_SA" --role=roles/run.invoker --format=none</div><div class="prompt-box good"><span class="label">Stranger, then app</span>for i in $(seq 40); do
+  CODE=$(curl -s -o /dev/null -w '%{http_code}' "$URL/PW-100")
+  echo "stranger: $CODE"; [ "$CODE" = 403 ] &amp;&amp; break; sleep 10
+done
+ID_TOKEN=$(gcloud auth print-identity-token --impersonate-service-account="$APP_SA" \
+  --audiences="$URL" --include-email 2&gt;/dev/null)
+for i in $(seq 40); do
+  curl -sf -H "Authorization: Bearer $ID_TOKEN" "$URL/PW-100" &amp;&amp; echo &amp;&amp; break
+  echo "app: not yet"; sleep 10
+done</div></div><div class="step"><p><strong>Prove it.</strong> The script only reads, and prints no project IDs, addresses or tokens. You want <code>6 of 6 ready</code>.</p><div class="prompt-box good"><span class="label">Check everything</span>cat &gt; ~/pellworth/check3.py &lt;&lt;'END_OF_FILE'
+"""Session 3 check. It only reads, and prints no project IDs, addresses or tokens."""
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+
+project, region, bucket = (os.environ[k] for k in ("PROJECT_ID", "REGION", "BUCKET"))
+run_sa, app_sa = os.environ["RUN_SA"], os.environ["APP_SA"]
+
+
+def gcloud(*args):
+    """The command's output, or None if it failed. A failure must never count as a pass."""
+    r = subprocess.run(["gcloud", *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def as_json(*args):
+    out = gcloud(*args, "--format=json")
+    return json.loads(out) if out else None
+
+
+def roles(policy, email):
+    if policy is None:
+        return None
+    member = f"serviceAccount:{email}"
+    return sorted(b["role"] for b in policy.get("bindings", []) if member in b.get("members", []))
+
+
+def call(url, token=None):
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        return e.code, {}
+    except (OSError, ValueError):
+        return 0, {}
+
+
+service = as_json("run", "services", "describe", "partfinder", f"--project={project}", f"--region={region}") or {}
+url = service.get("status", {}).get("url", "")
+identity = service.get("spec", {}).get("template", {}).get("spec", {}).get("serviceAccountName")
+on_project = roles(as_json("projects", "get-iam-policy", project), run_sa)
+on_bucket = roles(as_json("storage", "buckets", "get-iam-policy", f"gs://{bucket}"), run_sa)
+keys = [as_json("iam", "service-accounts", "keys", "list", f"--iam-account={sa}", f"--project={project}", "--managed-by=user")
+        for sa in (run_sa, app_sa)]
+accounts = [gcloud("iam", "service-accounts", "describe", sa, f"--project={project}") for sa in (run_sa, app_sa)]
+token = gcloud("auth", "print-identity-token", f"--impersonate-service-account={app_sa}", f"--audiences={url}", "--include-email") if url else None
+stranger, _ = call(f"{url}/PW-100") if url else (0, {})
+status, body = call(f"{url}/PW-100", token) if token else (0, {})
+
+checks = [
+    ("Part Finder runs as its own identity", identity == run_sa, "Run step 5 again"),
+    ("That identity has no project-wide roles", None not in accounts and on_project == [], "Give it access to the bucket only, as in step 6"),
+    ("It can only read the stock bucket", on_bucket == ["roles/storage.objectViewer"], "Run step 6 again"),
+    ("Strangers are refused", stranger in (401, 403), "Run step 8 again, then wait two minutes"),
+    ("The technician app gets its answer", status == 200 and body.get("in_stock") is True and body.get("served_by") == "partfinder-v4",
+     "Run steps 6 and 8 again, then wait two minutes"),
+    ("No key files exist", None not in keys and not any(keys), "Delete the key you made; nothing here needs one"),
+]
+for name, good, hint in checks:
+    print(f"PASS  {name}" if good else f"TODO  {name}\n      {hint}")
+done = sum(bool(good) for _, good, _ in checks)
+print(f"\n{done} of {len(checks)} ready")
+sys.exit(done != len(checks))
+END_OF_FILE
+python3 ~/pellworth/check3.py</div></div></div>
+    <div class="callout tip"><p><strong>If Cloud Shell disconnects.</strong> Run the first box again. Its session 2 check will complain once you have moved on, and you can ignore that. If you are between steps 5 and 6, also run the box called "Test it" to set <code>CANDIDATE</code>.</p></div>
+    <div class="callout tip"><p><strong>From now on, two old checks fail on purpose.</strong> <code>check2.sh</code> and <code>traffic.py</code> call the service as strangers, and strangers are now refused.</p></div>
+    <div class="callout win"><p><strong>What this costs.</strong> The stock file is a few hundred bytes, and identities and roles are free. Expect a fraction of a US cent for storage and requests.</p></div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 4</h2><span class="tag exercise">15 min</span></div>
+    <ol>
+      <li><strong>Change the stock without a deploy.</strong> Edit <code>stock.json</code>, set PW-300 to 5, and copy it to the bucket again. Call the service as the app. What did you not have to do?</li>
+      <li><strong>Read a refusal.</strong> In the console, open Cloud Run, choose <code>partfinder</code>, open the logs, and find a refused call from a stranger.</li>
+      <li><strong>Ask it at work.</strong> Pick one service your team runs. Can anyone say which identity it uses, and what that identity may do?</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+    <p>Clear all three and session 3 gets stamped in your passport.</p>
+    <div class="quiz-q" data-answer="2"><p class="qtext">1 · Your service gets a 403 when it reads a file. What is the smallest fix?</p><button class="qopt" type="button">A · Make the bucket public</button><button class="qopt" type="button">B · Give its identity the Editor role on the project</button><button class="qopt" type="button">C · Give its identity a read role on that bucket</button><button class="qopt" type="button">D · Create a key file and put it in the container</button><p class="qwhy">One role, on one resource, for one identity. The other three also make the error go away, and each opens far more than this service needs.</p></div><div class="quiz-q" data-answer="1"><p class="qtext">2 · You closed the service to strangers. Which question did that answer?</p><button class="qopt" type="button">A · What the service may reach</button><button class="qopt" type="button">B · Who may call the service</button><button class="qopt" type="button">C · Which version visitors get</button><button class="qopt" type="button">D · Whether the bucket is private</button><p class="qwhy">Calling the service and what the service can reach are separate. A private service with the Editor role can still do a lot of damage if its code is taken over.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">3 · A teammate wants a key file so their script can act as the service. What do you offer?</p><button class="qopt" type="button">A · The key, sent in a private message</button><button class="qopt" type="button">B · The key, kept in the code repository</button><button class="qopt" type="button">C · Your own password</button><button class="qopt" type="button">D · Permission to borrow the identity, with their own sign-in</button><p class="qwhy">Borrowing an identity is called impersonation. It uses short-lived tokens, and you can take it away from one person. By default a key file never expires.</p></div>
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+    <div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Which identity a service runs as, and how it gets tokens</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/securing/service-identity">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Default identities and the Editor role</span><span class="note"><a href="https://docs.cloud.google.com/iam/docs/service-account-types">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Letting callers in, and keeping others out</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/securing/managing-access">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Calling a private service from another identity</span><span class="note"><a href="https://docs.cloud.google.com/run/docs/authenticating/service-to-service">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Borrowing an identity for testing</span><span class="note"><a href="https://docs.cloud.google.com/docs/authentication/use-service-account-impersonation">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Why to avoid key files</span><span class="note"><a href="https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">What the storage viewer role allows</span><span class="note"><a href="https://docs.cloud.google.com/storage/docs/access-control/iam-roles">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">How long permission changes take</span><span class="note"><a href="https://docs.cloud.google.com/iam/docs/access-change-propagation">Google Cloud docs</a>, read 24 December 2026</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Pellworth Parts</span><span class="note">Constructed example; the stock levels and the technician app are invented</span></div></div>
+    <p>Helps with the access and security section of the Associate Cloud Engineer exam: creating service accounts, granting the least permission, attaching an identity and impersonation. Custom roles are not covered here.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 3 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2"><div class="cheat-item"><b>Two questions</b><span>Who may call it? What may it reach? Answer both.</span></div><div class="cheat-item"><b>Own identity</b><span>gcloud run deploy NAME --service-account=EMAIL</span></div><div class="cheat-item"><b>Smallest grant</b><span>One role, on one resource. Not on the project.</span></div><div class="cheat-item"><b>403 or 401</b><span>403: no permission, or no sign-in at all. 401: a token was sent but not accepted.</span></div><div class="cheat-item"><b>Test as a service</b><span>Add --impersonate-service-account=EMAIL</span></div><div class="cheat-item"><b>After a change</b><span>Wait about two minutes before you decide it failed.</span></div></div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>A file is fine for four parts. In session 4 Pellworth's stock moves into a Postgres database with no public address, and Part Finder has to find a private way in.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 3 of 6 · learn-google-cloud-engineer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/reach-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

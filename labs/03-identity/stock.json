@@ -1,0 +1,6 @@
+{
+  "PW-100": {"quantity": 42, "arrives_in_days": 1},
+  "PW-200": {"quantity": 7, "arrives_in_days": 1},
+  "PW-300": {"quantity": 0},
+  "PW-400": {"quantity": 15, "arrives_in_days": 2}
+}

@@ -3,7 +3,7 @@ import json
 import re
 from pathlib import Path
 
-from kit import SLUG, URL, fig, rect, txt
+from kit import SLUG, SOCIAL_IMAGE, URL, fig, rect, txt
 
 DONOR_CSS = Path("materials/home.css").read_text()
 LEVELS = {"🟢": ("#34D399", "easy start"), "🟡": ("#FBBF24", "building up"), "🟠": ("#FB923C", "challenging"), "🔴": ("#F87171", "hardest")}
@@ -76,6 +76,7 @@ page = f'''<!DOCTYPE html>
 <meta property="og:title" content="Google Cloud Engineer: Hands-On - learn with phoebe">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{URL}/">
+{SOCIAL_IMAGE}
 <!-- social:end -->
 <title>Google Cloud Engineer: Hands-On with Phoebe</title>
 <link rel="stylesheet" href="assets/style.css?v=1">

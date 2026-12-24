@@ -6,6 +6,12 @@ from pathlib import Path
 SLUG = "learn-google-cloud-engineer-with-phoebe"
 URL = f"https://phoebefu6.github.io/{SLUG}"
 
+SOCIAL_IMAGE = f'''<meta property="og:image" content="{URL}/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{URL}/assets/og-cover.png">'''
+
 
 def box(label, code):
     return f'<div class="prompt-box good"><span class="label">{label}</span>{html.escape(code, quote=False)}</div>'
@@ -73,6 +79,7 @@ def write_page(n, file, title, desc, h1, sub, chips, agenda, bench, body):
 <meta property="og:title" content="{title} - learn google cloud engineer with phoebe">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{URL}/courses/{file}">
+{SOCIAL_IMAGE}
 <!-- social:end -->
 <title>Session {n} · {title} - learn google cloud engineer with phoebe</title>
 <link rel="stylesheet" href="../assets/style.css?v=1">
